@@ -388,6 +388,22 @@ tbody tr:hover{background:#f8fbfe}
   <div id="toast" class="toast hidden" aria-live="polite"></div>
 </div>
 <script src="three.min.js"></script>
+<script src="three.b64.js"></script>
+<script>
+/* offline fallback: if three.min.js is missing, unpack the bundled copy */
+(function () {
+  if (window.THREE || !window.__THREE_GZ) return;
+  try {
+    var bin = atob(window.__THREE_GZ);
+    var bytes = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    window.__threeReady = new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip')))
+      .arrayBuffer()
+      .then(function (buf) { (0, eval)(new TextDecoder().decode(buf)); })
+      .catch(function () {});
+  } catch (e) {}
+})();
+</script>
 <script>
 /* ---- 01-core.js ---- */
 /* ===== 01 · core: constants, helpers, storage, demo seed ===== */
@@ -1958,8 +1974,15 @@ tbody tr:hover{background:#f8fbfe}
 
   /* ---------------- boot ---------------- */
   APP.boot = function () {
-    APP.render();
-    if (!localStorage.getItem(APP.STORE_KEY)) APP.save(true);
+    var start = function () {
+      APP.render();
+      if (!localStorage.getItem(APP.STORE_KEY)) APP.save(true);
+    };
+    if (window.__threeReady && typeof window.__threeReady.then === 'function') {
+      window.__threeReady.then(start, start);
+    } else {
+      start();
+    }
   };
 
   if (document.readyState === 'loading') {
@@ -1974,7 +1997,6 @@ tbody tr:hover{background:#f8fbfe}
 window.Office3D = (function () {
   'use strict';
   var T = window.THREE;
-  if (!T) return null;
 
   var canvas, renderer, scene, camera, raycaster, clock;
   var peopleGroup, zoneGroup, roomGroup, boardMesh, boardCanvas, boardTex;
@@ -1983,12 +2005,15 @@ window.Office3D = (function () {
   var disposed = false;
   var hovered = null;
 
-  var cam = {
-    theta: 0.42, phi: 0.92, radius: 27,
-    target: new T.Vector3(0, 0.6, 0),
-    goalTheta: 0.42, goalPhi: 0.92, goalRadius: 27,
-    goalTarget: new T.Vector3(0, 0.6, 0)
-  };
+  var cam = null;
+  function initCam() {
+    cam = {
+      theta: 0.42, phi: 0.92, radius: 27,
+      target: new T.Vector3(0, 0.6, 0),
+      goalTheta: 0.42, goalPhi: 0.92, goalRadius: 27,
+      goalTarget: new T.Vector3(0, 0.6, 0)
+    };
+  }
 
   var AVATAR_H = 1.55;
 
@@ -2416,6 +2441,9 @@ window.Office3D = (function () {
 
   /* ---------- public ---------- */
   function init(canvasEl, cbs) {
+    T = window.THREE;
+    if (!T) throw new Error('three.js not loaded');
+    initCam();
     canvas = canvasEl;
     callbacks = cbs || {};
     renderer = new T.WebGLRenderer({ canvas: canvas, antialias: true, alpha: false });
@@ -2536,4 +2564,4 @@ window.Office3D = (function () {
 
 </script>
 </body>
-</html>
+  </html>
