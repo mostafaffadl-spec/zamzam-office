@@ -1,0 +1,2539 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a1f3c">
+<title>مكتب زمزم مصر — المكتب الافتراضي</title>
+<meta name="description" content="مكتب افتراضي تفاعلي لزمزم مصر: فريق، مهام، تحويلات، وعملاء في مكان واحد.">
+<style>
+/* ===== Zamzam Misr virtual office — styles ===== */
+:root{
+  --deep:#0a1f3c;
+  --deep-2:#0f2b52;
+  --deep-3:#16395f;
+  --aqua:#3fd6c8;
+  --aqua-2:#2bb3a7;
+  --ink:#0d1b2a;
+  --muted:#63748c;
+  --line:#dfe7f1;
+  --bg:#eef3f9;
+  --card:#fff;
+  --ok:#3fbf87;
+  --warn:#f0b13c;
+  --bad:#e2605c;
+  --radius:14px;
+  --shadow:0 10px 30px rgba(10,31,60,.10);
+  --shadow-sm:0 2px 10px rgba(10,31,60,.07);
+  --font:"Segoe UI","Noto Naskh Arabic","Noto Sans Arabic",Tahoma,Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{
+  font-family:var(--font);
+  background:var(--bg);
+  color:var(--ink);
+  -webkit-font-smoothing:antialiased;
+  overflow:hidden;
+}
+#app{height:100%;display:flex;flex-direction:column}
+button{font-family:inherit}
+.hidden{display:none !important}
+
+/* ---------- top bar ---------- */
+.topbar{
+  flex:0 0 auto;
+  display:flex;align-items:center;gap:18px;
+  padding:10px 16px;
+  background:linear-gradient(180deg,var(--deep) 0%,var(--deep-2) 100%);
+  color:#eaf3ff;
+  box-shadow:0 2px 14px rgba(10,31,60,.28);
+  z-index:20;
+}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.logo{display:grid;place-items:center}
+.brand-text{display:flex;flex-direction:column;line-height:1.15;min-width:0}
+.brand-text strong{font-size:15px;letter-spacing:.2px}
+.brand-text span{font-size:11px;color:#9fc0e0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tabs{display:flex;gap:4px;margin-inline-start:auto;flex-wrap:wrap}
+.tab{
+  background:transparent;border:0;color:#b9d2ea;padding:8px 13px;border-radius:10px;
+  font-size:13.5px;cursor:pointer;transition:.15s;
+}
+.tab:hover{background:rgba(255,255,255,.08);color:#fff}
+.tab.is-on{background:var(--aqua);color:#06231f;font-weight:700}
+.topbar-right{display:flex;align-items:center;gap:10px;margin-inline-start:auto}
+.role-switch{display:flex;align-items:center;gap:6px;font-size:12px;color:#9fc0e0}
+.role-switch select{
+  background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.18);
+  border-radius:8px;padding:5px 8px;font-size:12.5px;
+}
+.save-state{font-size:11.5px;color:#8fb4d6;min-width:74px;text-align:center}
+.save-state.is-saving{color:var(--aqua)}
+.icon-btn{
+  background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);color:#dceaf7;
+  border-radius:9px;padding:6px 10px;font-size:12px;cursor:pointer;
+}
+.icon-btn:hover{background:rgba(255,255,255,.18)}
+.role-banner{
+  background:#12294a;color:#bfe6e1;font-size:12.5px;padding:7px 16px;
+  border-bottom:1px solid rgba(63,214,200,.25);
+}
+
+/* ---------- layout ---------- */
+#main{flex:1 1 auto;min-height:0;position:relative;overflow:auto}
+.view{height:100%;padding:14px}
+.office-grid{height:100%;display:grid;grid-template-columns:1fr 330px;gap:14px;min-height:0}
+.stage-wrap{
+  position:relative;border-radius:var(--radius);overflow:hidden;background:#0b1c33;
+  box-shadow:var(--shadow);min-height:340px;
+}
+#scene{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+#scene:active{cursor:grabbing}
+.plan2d{position:absolute;inset:0;background:#f7fafd;overflow:auto;padding:10px}
+.stage-msg{
+  position:absolute;inset:0;display:grid;place-items:center;padding:24px;text-align:center;
+  color:#dbe9f7;font-size:14px;line-height:1.7;background:rgba(10,31,60,.86);
+}
+.stage-hud{
+  position:absolute;inset-inline:10px;bottom:10px;display:flex;gap:6px;align-items:center;flex-wrap:wrap;
+}
+.chip{
+  background:rgba(255,255,255,.14);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.25);
+  color:#eaf6ff;border-radius:999px;padding:6px 12px;font-size:12px;cursor:pointer;
+}
+.chip:hover{background:rgba(63,214,200,.3)}
+.chip.is-on{background:var(--aqua);color:#06231f;border-color:var(--aqua);font-weight:700}
+.stage-hud .hint{font-size:11px;color:#a9c6e2;margin-inline-start:auto}
+.stage-wrap.mode-2d .stage-hud{display:none}
+.check-grid{display:flex;flex-wrap:wrap;gap:8px}
+.check{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;background:#f4f8fc;border:1px solid var(--line);border-radius:9px;padding:7px 11px;cursor:pointer}
+.check input{width:auto;margin:0}
+
+.side{
+  background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow-sm);
+  display:flex;flex-direction:column;min-height:0;overflow:hidden;
+}
+.side-head{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-bottom:1px solid var(--line)}
+.side-head h2{margin:0;font-size:14px}
+.mini-btn{background:#eef6f5;color:#0d6f66;border:1px solid #cdeae6;border-radius:8px;padding:4px 9px;font-size:11.5px;cursor:pointer}
+.map-list{overflow:auto;padding:8px;flex:1}
+.map-group{margin-bottom:10px}
+.map-group-title{font-size:11.5px;color:var(--muted);padding:4px 6px;font-weight:700}
+.map-item{
+  display:flex;align-items:center;gap:9px;padding:8px 9px;border-radius:10px;cursor:pointer;
+  border:1px solid transparent;background:transparent;width:100%;text-align:start;
+}
+.map-item:hover{background:#f2f7fb;border-color:#e3edf6}
+.map-dot{width:11px;height:11px;border-radius:50%;flex:0 0 auto;box-shadow:0 0 0 3px rgba(63,214,200,.15)}
+.map-item-main{min-width:0;flex:1}
+.map-item-name{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.map-item-sub{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.map-item-count{font-size:11px;color:var(--muted);background:#f0f5fa;border-radius:999px;padding:2px 7px}
+.badge-demo{background:#fff4e2;color:#9a6412;border:1px solid #f2d9ad;border-radius:6px;padding:1px 5px;font-size:10px}
+.badge-kind{background:#eaf1fb;color:#2a5b96;border:1px solid #d3e2f5;border-radius:6px;padding:1px 5px;font-size:10px}
+
+/* ---------- person drawer ---------- */
+.drawer{
+  position:fixed;top:0;bottom:0;inset-inline-end:0;width:min(400px,92vw);
+  background:#fff;box-shadow:-8px 0 30px rgba(10,31,60,.18);z-index:40;
+  display:flex;flex-direction:column;overflow:auto;
+}
+.drawer-head{padding:16px 16px 10px;border-bottom:1px solid var(--line);position:relative}
+.drawer-close{position:absolute;inset-inline-start:12px;top:12px;background:#f1f5fa;border:0;border-radius:8px;width:28px;height:28px;cursor:pointer;font-size:15px;color:#4c6079;line-height:1}
+.drawer-body{padding:14px 16px 24px}
+.person-avatar{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;font-size:19px;flex:0 0 auto}
+.person-top{display:flex;gap:12px;align-items:center}
+.person-name{font-size:17px;font-weight:700;margin:0}
+.person-title{font-size:12.5px;color:var(--muted);margin:2px 0 0}
+.kv{margin:14px 0 0}
+.kv dt{font-size:11.5px;color:var(--muted);margin-bottom:3px}
+.kv dd{margin:0 0 12px;font-size:13px;line-height:1.65}
+.status-pills{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.pill{border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 11px;font-size:12px;cursor:pointer}
+.pill.is-on{background:var(--deep);color:#fff;border-color:var(--deep)}
+.mini-task{
+  border:1px solid var(--line);border-radius:10px;padding:9px 10px;margin-bottom:7px;cursor:pointer;
+  background:#fbfdff;
+}
+.mini-task:hover{border-color:#bcd9ef;background:#f4f9fe}
+.mini-task-title{font-size:12.5px;font-weight:600;margin-bottom:3px}
+.mini-task-meta{font-size:11px;color:var(--muted);display:flex;gap:8px;flex-wrap:wrap}
+
+/* ---------- generic page pieces ---------- */
+.page-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.page-head h1{font-size:18px;margin:0}
+.page-head .spacer{flex:1}
+.btn{
+  background:var(--deep);color:#fff;border:0;border-radius:10px;padding:9px 14px;font-size:13px;
+  cursor:pointer;font-weight:600;box-shadow:var(--shadow-sm);
+}
+.btn:hover{background:var(--deep-3)}
+.btn.ghost{background:#fff;color:var(--deep);border:1px solid var(--line);box-shadow:none}
+.btn.aqua{background:var(--aqua);color:#06231f}
+.btn.danger{background:#fdeceb;color:#a8302c;border:1px solid #f6cdcb}
+.btn.sm{padding:6px 10px;font-size:12px;border-radius:8px}
+.card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow-sm);padding:14px}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.grid-2{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.section-title{font-size:13px;font-weight:700;margin:0 0 10px;display:flex;align-items:center;gap:8px}
+.section-title .count{background:#eef4fa;color:#4a6b8c;border-radius:999px;padding:1px 8px;font-size:11px}
+.empty{color:var(--muted);font-size:12.5px;padding:10px 2px}
+.muted{color:var(--muted)}
+.tiny{font-size:11px}
+
+/* today board */
+.today-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;align-items:start}
+.col-card{background:#fff;border-radius:var(--radius);box-shadow:var(--shadow-sm);padding:12px;min-height:180px}
+.col-head{display:flex;align-items:center;gap:8px;margin-bottom:10px;font-weight:700;font-size:13px}
+.col-head .dot{width:9px;height:9px;border-radius:50%}
+.task-card{
+  border:1px solid var(--line);border-radius:11px;padding:10px;margin-bottom:8px;cursor:pointer;background:#fff;
+  transition:.12s;
+}
+.task-card:hover{box-shadow:0 6px 18px rgba(10,31,60,.09);transform:translateY(-1px)}
+.task-card.late{border-inline-start:3px solid var(--bad)}
+.task-title{font-size:13px;font-weight:600;margin-bottom:4px;line-height:1.5}
+.task-meta{font-size:11px;color:var(--muted);display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.tag{border-radius:6px;padding:1px 6px;font-size:10.5px;font-weight:600}
+.tag.new{background:#eaf1fb;color:#2a5b96}
+.tag.doing{background:#e5f7f5;color:#0d7a70}
+.tag.review{background:#fdf3e0;color:#9a6412}
+.tag.done{background:#e8f7ef;color:#1f7d54}
+.tag.late{background:#fdecea;color:#a8302c}
+.tag.today{background:#eef1fd;color:#3a4fa8}
+
+/* tasks board */
+.board{display:grid;grid-template-columns:repeat(4,minmax(220px,1fr));gap:12px;align-items:start}
+.board-col{background:#f7fafd;border:1px solid var(--line);border-radius:12px;padding:10px;min-height:200px}
+.board-col-head{display:flex;align-items:center;gap:7px;font-size:12.5px;font-weight:700;margin-bottom:9px}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.filters select,.filters input{
+  font-family:inherit;font-size:12.5px;padding:7px 10px;border-radius:9px;border:1px solid var(--line);background:#fff;color:var(--ink);
+}
+.view-toggle{display:flex;background:#e9f0f7;border-radius:9px;padding:3px}
+.view-toggle button{border:0;background:transparent;padding:5px 11px;border-radius:7px;font-size:12px;cursor:pointer;color:#40607f}
+.view-toggle button.is-on{background:#fff;color:var(--deep);font-weight:700;box-shadow:0 1px 4px rgba(10,31,60,.12)}
+
+/* table */
+.table-wrap{background:#fff;border-radius:var(--radius);box-shadow:var(--shadow-sm);overflow:auto}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th,td{padding:10px 12px;text-align:start;border-bottom:1px solid var(--line);white-space:nowrap}
+th{background:#f6f9fc;font-size:11.5px;color:var(--muted);font-weight:700;position:sticky;top:0}
+tbody tr{cursor:pointer}
+tbody tr:hover{background:#f8fbfe}
+.stage-badge{border-radius:999px;padding:2px 9px;font-size:11px;background:#eef4fa;color:#3c6183;font-weight:600}
+
+/* settings */
+.settings-grid{display:grid;grid-template-columns:200px 1fr;gap:14px;align-items:start}
+.settings-nav{background:#fff;border-radius:var(--radius);box-shadow:var(--shadow-sm);padding:8px}
+.settings-nav button{
+  display:block;width:100%;text-align:start;border:0;background:transparent;padding:9px 11px;border-radius:9px;
+  font-size:13px;cursor:pointer;color:#3a5573;
+}
+.settings-nav button.is-on{background:#eef6f5;color:#0d6f66;font-weight:700}
+.field{margin-bottom:12px}
+.field label{display:block;font-size:11.5px;color:var(--muted);margin-bottom:5px;font-weight:600}
+.field input,.field select,.field textarea{
+  width:100%;font-family:inherit;font-size:13px;padding:9px 11px;border-radius:9px;border:1px solid var(--line);
+  background:#fff;color:var(--ink);
+}
+.field textarea{min-height:74px;resize:vertical;line-height:1.6}
+.field .hint{font-size:11px;color:var(--muted);margin-top:4px}
+.row-2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.list-row{
+  display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);
+}
+.list-row:last-child{border-bottom:0}
+.list-row .grow{flex:1;min-width:0}
+.list-row .name{font-size:13px;font-weight:600}
+.list-row .sub{font-size:11.5px;color:var(--muted)}
+.switch{display:flex;align-items:center;gap:8px;font-size:12.5px}
+.switch input{width:auto}
+.integration{display:flex;align-items:center;gap:10px;padding:10px;border:1px dashed var(--line);border-radius:10px;margin-bottom:8px;background:#fbfdff}
+.integration .grow{flex:1}
+.disabled-tag{background:#f1f4f8;color:#8496a8;border-radius:6px;padding:2px 8px;font-size:11px}
+
+/* modal */
+.modal-backdrop{position:fixed;inset:0;background:rgba(8,20,36,.55);z-index:60;display:grid;place-items:center;padding:16px}
+.modal{
+  background:#fff;border-radius:16px;box-shadow:0 20px 60px rgba(6,18,34,.4);width:min(560px,100%);
+  max-height:88vh;overflow:auto;
+}
+.modal-head{display:flex;align-items:center;gap:10px;padding:16px 18px;border-bottom:1px solid var(--line)}
+.modal-head h3{margin:0;font-size:15px;flex:1}
+.modal-body{padding:16px 18px}
+.modal-foot{display:flex;gap:8px;justify-content:flex-start;padding:14px 18px;border-top:1px solid var(--line);background:#fbfdff;border-radius:0 0 16px 16px}
+.modal-foot .spacer{flex:1}
+.handover-item{border-inline-start:3px solid var(--aqua);padding:6px 10px;margin-bottom:8px;background:#f6fdfc;border-radius:0 8px 8px 0}
+.handover-item .when{font-size:11px;color:var(--muted)}
+
+/* toast */
+.toast{
+  position:fixed;bottom:20px;inset-inline-start:50%;transform:translateX(50%);
+  background:#0d2b4d;color:#eaf6ff;padding:10px 16px;border-radius:10px;font-size:13px;
+  box-shadow:0 10px 30px rgba(6,18,34,.35);z-index:80;
+}
+
+/* 2D plan */
+.plan-svg{width:100%;height:auto;display:block}
+.plan-zone{cursor:pointer}
+.plan-zone rect{transition:.15s}
+.plan-zone:hover rect{filter:brightness(1.04)}
+.plan-avatar{cursor:pointer}
+.plan-legend{display:flex;gap:12px;flex-wrap:wrap;font-size:11.5px;color:var(--muted);padding:8px 4px}
+
+/* ---------- responsive ---------- */
+@media (max-width: 980px){
+  .office-grid{grid-template-columns:1fr;grid-template-rows:auto auto}
+  .stage-wrap{aspect-ratio:26/18;min-height:0}
+  .plan2d{padding:6px}
+  .side{max-height:44vh}
+  .today-grid{grid-template-columns:1fr}
+  .board{grid-template-columns:1fr}
+  .settings-grid{grid-template-columns:1fr}
+  .grid-3,.grid-2{grid-template-columns:1fr}
+  .tabs{order:3;width:100%;margin-inline-start:0}
+  .topbar{flex-wrap:wrap;gap:10px}
+  .brand-text span{display:none}
+  .stage-hud .hint{display:none}
+  .view{padding:10px}
+  body{overflow:auto}
+  #main{overflow:auto}
+}
+@media (max-width: 560px){
+  .brand-text strong{font-size:13.5px}
+  .tab{padding:7px 10px;font-size:12.5px}
+  .row-2{grid-template-columns:1fr}
+  .drawer{width:100vw}
+}
+
+</style>
+</head>
+<body>
+<div id="app">
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">
+        <svg viewBox="0 0 48 48" width="34" height="34">
+          <rect x="1" y="1" width="46" height="46" rx="12" fill="#0a1f3c" stroke="#3fd6c8" stroke-width="1.5"/>
+          <path d="M33 15H19l14 18H19" fill="none" stroke="#3fd6c8" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" transform="scale(-1,1) translate(-48,0)"/>
+          <circle cx="34" cy="34" r="2.6" fill="#3fd6c8"/>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <strong id="brandName">زمزم مصر</strong>
+        <span id="brandTag">أجهزة بريميوم بضمان يطمنك</span>
+      </div>
+    </div>
+
+    <nav class="tabs" id="mainTabs" aria-label="أقسام التطبيق">
+      <button class="tab is-on" data-action="go" data-view="office">المكتب</button>
+      <button class="tab" data-action="go" data-view="today">لوحة اليوم</button>
+      <button class="tab" data-action="go" data-view="tasks">المهام</button>
+      <button class="tab" data-action="go" data-view="leads" data-owner-only="1">العملاء</button>
+      <button class="tab" data-action="go" data-view="settings" data-owner-only="1">الإعدادات</button>
+    </nav>
+
+    <div class="topbar-right">
+      <label class="role-switch" title="معاينة شكل التطبيق لكل نوع مستخدم">
+        <span>الدور</span>
+        <select id="roleSelect" data-action="role">
+          <option value="owner">المالك</option>
+          <option value="team">فريق</option>
+          <option value="client">عميل</option>
+        </select>
+      </label>
+      <div class="save-state" id="saveState" aria-live="polite">محفوظ</div>
+      <button class="icon-btn" id="modeToggle" data-action="toggle-mode" title="تبديل بين المكتب 3D والخطة 2D">وضع 2D</button>
+    </div>
+  </header>
+
+  <div id="roleBanner" class="role-banner hidden"></div>
+
+  <main id="main">
+    <section id="view-office" class="view">
+      <div class="office-grid">
+        <div class="stage-wrap">
+          <canvas id="scene" aria-label="مكتب ثلاثي الأبعاد"></canvas>
+          <div id="plan2d" class="plan2d hidden"></div>
+          <div id="stageMsg" class="stage-msg hidden"></div>
+          <div class="stage-hud" id="stageHud">
+            <button class="chip" data-action="focus" data-target="overview">نظرة عامة</button>
+            <button class="chip" data-action="focus" data-target="reception">الاستقبال</button>
+            <button class="chip" data-action="focus" data-target="meeting">غرفة الاجتماعات</button>
+            <button class="chip" data-action="focus" data-target="board">لوحة المهام</button>
+            <span class="hint">اسحب لتدوير الكاميرا · عجلة الماوس للتقريب · دوس على أي حد</span>
+          </div>
+        </div>
+        <aside class="side">
+          <div class="side-head">
+            <h2>الأقسام والناس</h2>
+            <button class="mini-btn" data-action="person-new">+ شخص</button>
+          </div>
+          <div id="mapList" class="map-list"></div>
+        </aside>
+      </div>
+      <div id="personCard" class="drawer hidden" role="dialog" aria-label="بطاقة الشخص"></div>
+    </section>
+
+    <section id="view-today" class="view hidden"></section>
+    <section id="view-tasks" class="view hidden"></section>
+    <section id="view-leads" class="view hidden"></section>
+    <section id="view-settings" class="view hidden"></section>
+  </main>
+
+  <div id="modalRoot"></div>
+  <div id="toast" class="toast hidden" aria-live="polite"></div>
+</div>
+<script src="three.min.js"></script>
+<script>
+/* ---- 01-core.js ---- */
+/* ===== 01 · core: constants, helpers, storage, demo seed ===== */
+(function () {
+  'use strict';
+
+  var APP = (window.APP = window.APP || {});
+
+  APP.STORE_KEY = 'zamzam.office.v1';
+
+  APP.STATUS = {
+    new: { label: 'جديد', cls: 'new' },
+    doing: { label: 'قيد التنفيذ', cls: 'doing' },
+    review: { label: 'بانتظار المراجعة', cls: 'review' },
+    done: { label: 'مكتمل', cls: 'done' }
+  };
+  APP.STATUS_ORDER = ['new', 'doing', 'review', 'done'];
+
+  APP.STAGES = ['عميل محتمل', 'تم التواصل', 'عرض سعر', 'تفاوض', 'تم البيع', 'خسارة'];
+
+  APP.PERSON_STATUS = {
+    available: { label: 'متاح', color: '#3fbf87' },
+    busy: { label: 'مشغول', color: '#f0b13c' },
+    away: { label: 'خارج المكتب', color: '#98a8b9' }
+  };
+
+  /* floor plan: 26 x 18 units, origin at the centre */
+  APP.LAYOUT = {
+    floor: { w: 26, d: 18 },
+    reception: { x: 0, z: 6.6, w: 8, d: 3.2 },
+    meeting: { x: 8.5, z: 2.4, w: 6.4, d: 5 },
+    board: { x: 0, z: -8.55 },
+    slots: [
+      { x: -8.5, z: -4.5, w: 6.4, d: 4.4 },
+      { x: -1.6, z: -4.5, w: 6.4, d: 4.4 },
+      { x: -8.5, z: 1.6, w: 6.4, d: 4.4 },
+      { x: -1.6, z: 1.6, w: 6.4, d: 4.4 },
+      { x: 2.6, z: -1.6, w: 5.2, d: 4.2 }
+    ]
+  };
+
+  /* ---------- tiny helpers ---------- */
+  APP.uid = function (prefix) {
+    return (prefix || 'id') + '_' + Math.random().toString(36).slice(2, 9);
+  };
+  APP.esc = function (s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  };
+  APP.localISO = function (d) {
+    d = d || new Date();
+    var p = function (n) { return String(n).padStart(2, '0'); };
+    return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
+  };
+  APP.addDaysISO = function (n) {
+    var d = new Date();
+    d.setDate(d.getDate() + n);
+    return APP.localISO(d);
+  };
+  APP.parseISO = function (iso) {
+    var p = String(iso || '').split('-').map(Number);
+    return new Date(p[0], (p[1] || 1) - 1, p[2] || 1);
+  };
+  APP.dayDiff = function (iso) {
+    if (!iso) return null;
+    var a = APP.parseISO(APP.localISO());
+    var b = APP.parseISO(iso);
+    return Math.round((b - a) / 86400000);
+  };
+  APP.fmtDate = function (iso) {
+    if (!iso) return 'من غير تاريخ';
+    try {
+      return new Intl.DateTimeFormat('ar-EG', { weekday: 'short', day: 'numeric', month: 'long' }).format(APP.parseISO(iso));
+    } catch (e) { return iso; }
+  };
+  APP.fmtShort = function (iso) {
+    if (!iso) return '—';
+    var p = String(iso).split('-');
+    return p[2] + '/' + p[1];
+  };
+  APP.dueLabel = function (iso, status) {
+    if (!iso) return { text: 'من غير تاريخ', cls: '' };
+    var d = APP.dayDiff(iso);
+    if (status === 'done') return { text: 'اتسلّمت ' + APP.fmtShort(iso), cls: 'done' };
+    if (d < 0) return { text: 'متأخر ' + Math.abs(d) + ' يوم', cls: 'late' };
+    if (d === 0) return { text: 'مستحق النهاردة', cls: 'today' };
+    if (d === 1) return { text: 'بكرة', cls: '' };
+    return { text: 'بعد ' + d + ' يوم · ' + APP.fmtShort(iso), cls: '' };
+  };
+  APP.initials = function (name) {
+    var t = String(name || '؟').trim();
+    var parts = t.split(/\s+/);
+    return (parts[0] || '؟').slice(0, 1) + (parts[1] ? parts[1].slice(0, 1) : '');
+  };
+  APP.nowISO = function () { return new Date().toISOString(); };
+  APP.fmtWhen = function (isoTs) {
+    if (!isoTs) return '';
+    var d = new Date(isoTs);
+    try {
+      return new Intl.DateTimeFormat('ar-EG', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(d);
+    } catch (e) { return d.toLocaleString(); }
+  };
+
+  /* ---------- demo seed ---------- */
+  APP.orgDefaults = function () {
+    return {
+      name: 'زمزم مصر',
+      tagline: 'أجهزة بريميوم بضمان يطمنك',
+      field: 'بيع لاب توب وتابلت وإكسسوارات · ضمان ٣ شهور · دعم فني · شحن لكل المحافظات',
+      address: '١٠ شارع مصطفى أبو هيف، بجوار مول البستان، باب اللوق، عابدين، القاهرة',
+      phone: '+20 103 102 0591',
+      whatsapp: '+20 103 102 0591',
+      facebook: 'facebook.com/zamzammisrstore',
+      primary: '#0a1f3c',
+      accent: '#3fd6c8',
+      showLeads: true
+    };
+  };
+
+  APP.demoSeed = function () {
+    var depts = [
+      { id: 'dep_mgmt', name: 'الإدارة', color: '#1b3a63', slot: 0, demo: true },
+      { id: 'dep_sales', name: 'المبيعات', color: '#2f7fb5', slot: 1, demo: true },
+      { id: 'dep_ops', name: 'التشغيل والشحن', color: '#3fd6c8', slot: 2, demo: true },
+      { id: 'dep_tech', name: 'الدعم الفني', color: '#5b8def', slot: 3, demo: true },
+      { id: 'dep_care', name: 'خدمة العملاء', color: '#7ec8a4', slot: 4, demo: true }
+    ];
+    var people = [
+      {
+        id: 'p_owner', name: 'مصطفى فدل', title: 'المالك', deptId: 'dep_mgmt', access: 'owner',
+        kind: 'member', demo: false, status: 'available', color: '#0a1f3c',
+        responsibilities: 'صاحب القرار: الأسعار، العروض، والموافقات النهائية.'
+      },
+      {
+        id: 'p_mgr', name: 'مدير المكتب', title: 'مدير تشغيل', deptId: 'dep_mgmt', access: 'manager',
+        kind: 'demo', demo: true, status: 'available', color: '#1b3a63',
+        responsibilities: 'توزيع شغل اليوم، متابعة الشحن، وإقفال المهام المتأخرة.'
+      },
+      {
+        id: 'p_sales', name: 'مسؤول المبيعات', title: 'مبيعات', deptId: 'dep_sales', access: 'member',
+        kind: 'demo', demo: true, status: 'busy', color: '#2f7fb5',
+        responsibilities: 'عروض الأسعار، متابعة العملاء الجداد، وبيع الأجهزة.'
+      },
+      {
+        id: 'p_ops', name: 'مسؤول الشحن', title: 'تشغيل وشحن', deptId: 'dep_ops', access: 'member',
+        kind: 'demo', demo: true, status: 'available', color: '#22a89c',
+        responsibilities: 'تجهيز الطلبات، شركات الشحن، وتأكيد التسليم للمحافظات.'
+      },
+      {
+        id: 'p_tech', name: 'فني الدعم', title: 'دعم فني', deptId: 'dep_tech', access: 'member',
+        kind: 'demo', demo: true, status: 'available', color: '#5b8def',
+        responsibilities: 'فحص الأجهزة، تركيب البرامج، ومتابعة الضمان ٣ شهور.'
+      },
+      {
+        id: 'p_care', name: 'خدمة العملاء', title: 'خدمة عملاء', deptId: 'dep_care', access: 'member',
+        kind: 'demo', demo: true, status: 'away', color: '#5aa87e',
+        responsibilities: 'الرد على واتساب، متابعة الشكاوى، وتقييم الخدمة بعد التسليم.'
+      }
+    ];
+    var projects = [
+      { id: 'proj_site', name: 'موقع زمزم', demo: true },
+      { id: 'proj_ship', name: 'الشحن للمحافظات', demo: true },
+      { id: 'proj_warranty', name: 'الضمان والدعم', demo: true },
+      { id: 'proj_social', name: 'إنستجرام زمزم', demo: true },
+      { id: 'proj_daily', name: 'الشغل اليومي', demo: true },
+      { id: 'proj_quotes', name: 'عروض الأسعار', demo: true }
+    ];
+    var now = APP.nowISO();
+    var tasks = [
+      {
+        id: 't_demo1', title: 'تحديث صور وأسعار اللابتوبات على الموقع', projectId: 'proj_site',
+        ownerId: 'p_sales', deptId: 'dep_sales', due: APP.addDaysISO(-2), status: 'doing',
+        output: 'صور وأسعار محدثة لكل موديل على صفحة المتجر', needsDecision: false, demo: true,
+        history: [{ at: now, byId: 'p_care', toId: 'p_sales', what: 'قايمة الموديلات اللي العملا بيسألوا عليها', note: 'المبيعات تظبط الصور والأسعار', status: 'doing' }],
+        createdAt: now, updatedAt: now
+      },
+      {
+        id: 't_demo2', title: 'متابعة شحنتين للإسكندرية', projectId: 'proj_ship',
+        ownerId: 'p_ops', deptId: 'dep_ops', due: APP.addDaysISO(-1), status: 'doing',
+        output: 'أرقام تتبع مؤكدة ورسالة للعميل', needsDecision: false, demo: true,
+        history: [], createdAt: now, updatedAt: now
+      },
+      {
+        id: 't_demo3', title: 'الرد على رسايل واتساب النهاردة', projectId: 'proj_daily',
+        ownerId: 'p_care', deptId: 'dep_care', due: APP.addDaysISO(0), status: 'doing',
+        output: 'كل رسالة اترد عليها أو اتحولت لمهمة', needsDecision: false, demo: true,
+        history: [], createdAt: now, updatedAt: now
+      },
+      {
+        id: 't_demo4', title: 'تركيب ويندوز وبرامج لجهاز Toshiba جديد', projectId: 'proj_warranty',
+        ownerId: 'p_tech', deptId: 'dep_tech', due: APP.addDaysISO(0), status: 'new',
+        output: 'جهاز جاهز للتسليم + كارت الضمان', needsDecision: false, demo: true,
+        history: [], createdAt: now, updatedAt: now
+      },
+      {
+        id: 't_demo5', title: 'عرض سعر ٢٠ لاب توب لمدرسة المستقبل', projectId: 'proj_quotes',
+        ownerId: 'p_sales', deptId: 'dep_sales', due: APP.addDaysISO(1), status: 'review',
+        output: 'عرض سعر مكتوب فيه الخصم والضمان', needsDecision: true, demo: true,
+        history: [], createdAt: now, updatedAt: now
+      },
+      {
+        id: 't_demo6', title: 'صفحة الضمان على الموقع', projectId: 'proj_site',
+        ownerId: 'p_mgr', deptId: 'dep_mgmt', due: APP.addDaysISO(3), status: 'review',
+        output: 'صفحة واضحة بتشرح الـ ٣ شهور', needsDecision: false, demo: true,
+        history: [{ at: now, byId: 'p_tech', toId: 'p_mgr', what: 'نص شروط الضمان من واقع الفواتير', note: 'محتاج مراجعة الإدارة قبل النشر', status: 'review' }],
+        createdAt: now, updatedAt: now
+      },
+      {
+        id: 't_demo7', title: 'فيديو قصير لجهازين للإنستجرام', projectId: 'proj_social',
+        ownerId: 'p_sales', deptId: 'dep_sales', due: APP.addDaysISO(4), status: 'new',
+        output: 'فيديو ٢٠ ثانية + كابشن', needsDecision: false, demo: true,
+        history: [], createdAt: now, updatedAt: now
+      },
+      {
+        id: 't_demo8', title: 'تسليم طلب شركة النور', projectId: 'proj_ship',
+        ownerId: 'p_ops', deptId: 'dep_ops', due: APP.addDaysISO(-3), status: 'done',
+        output: 'بوليصة تسليم موقعة', needsDecision: false, demo: true,
+        history: [], createdAt: now, updatedAt: now
+      }
+    ];
+    var leads = [
+      { id: 'l_demo1', name: 'شركة النور للاستيراد', phone: '0100 000 0000', stage: 'تفاوض', lastContact: APP.addDaysISO(-2), nextAction: 'متابعة العرض النهائي', nextDate: APP.addDaysISO(1), source: 'واتساب', demo: true, note: '' },
+      { id: 'l_demo2', name: 'مدرسة المستقبل الدولية', phone: '0111 000 0000', stage: 'عرض سعر', lastContact: APP.addDaysISO(-4), nextAction: 'إرسال عرض الـ ٢٠ جهاز', nextDate: APP.addDaysISO(0), source: 'زيارة', demo: true, note: '' },
+      { id: 'l_demo3', name: 'كابتن أحمد — مركز تدريب', phone: '0122 000 0000', stage: 'تم التواصل', lastContact: APP.addDaysISO(-6), nextAction: 'تحديد الميزانية', nextDate: APP.addDaysISO(3), source: 'إنستجرام', demo: true, note: '' },
+      { id: 'l_demo4', name: 'محل الأمانة — العتبة', phone: '0128 000 0000', stage: 'عميل محتمل', lastContact: APP.addDaysISO(-1), nextAction: 'أول اتصال', nextDate: APP.addDaysISO(2), source: 'توصية', demo: true, note: '' }
+    ];
+    return { departments: depts, people: people, projects: projects, tasks: tasks, leads: leads };
+  };
+
+  APP.freshState = function () {
+    var seed = APP.demoSeed();
+    return {
+      meta: { version: 1, createdAt: APP.nowISO() },
+      org: APP.orgDefaults(),
+      departments: seed.departments,
+      people: seed.people,
+      projects: seed.projects,
+      tasks: seed.tasks,
+      leads: seed.leads,
+      settings: {
+        role: 'owner',
+        view: 'office',
+        mode: 'auto',          // auto | 3d | 2d
+        showLeads: true,
+        viewAsPersonId: 'p_sales',
+        viewAsProjectId: 'proj_site',
+        settingsTab: 'office'
+      }
+    };
+  };
+
+  /* ---------- storage ---------- */
+  APP.load = function () {
+    try {
+      var raw = localStorage.getItem(APP.STORE_KEY);
+      if (!raw) return null;
+      var s = JSON.parse(raw);
+      if (!s || !s.org || !Array.isArray(s.people)) return null;
+      s.departments = s.departments || [];
+      s.projects = s.projects || [];
+      s.tasks = s.tasks || [];
+      s.leads = s.leads || [];
+      s.settings = Object.assign({ role: 'owner', view: 'office', mode: 'auto', showLeads: true }, s.settings || {});
+      return s;
+    } catch (e) {
+      return null;
+    }
+  };
+
+  APP.state = APP.load() || APP.freshState();
+
+  APP.save = function (silent) {
+    APP.state.meta.updatedAt = APP.nowISO();
+    try {
+      localStorage.setItem(APP.STORE_KEY, JSON.stringify(APP.state));
+      if (!silent) APP.flashSaved();
+      return true;
+    } catch (e) {
+      APP.toast('مش قادر أحفظ على الجهاز: ' + (e && e.message ? e.message : 'خطأ'));
+      return false;
+    }
+  };
+
+  /* ---------- lookups ---------- */
+  APP.person = function (id) { return APP.state.people.find(function (p) { return p.id === id; }) || null; };
+  APP.dept = function (id) { return APP.state.departments.find(function (d) { return d.id === id; }) || null; };
+  APP.project = function (id) { return APP.state.projects.find(function (p) { return p.id === id; }) || null; };
+  APP.task = function (id) { return APP.state.tasks.find(function (t) { return t.id === id; }) || null; };
+  APP.lead = function (id) { return APP.state.leads.find(function (l) { return l.id === id; }) || null; };
+
+  APP.personName = function (id) {
+    var p = APP.person(id);
+    return p ? p.name : 'مش محدد';
+  };
+  APP.deptName = function (id) {
+    var d = APP.dept(id);
+    return d ? d.name : 'من غير قسم';
+  };
+  APP.projectName = function (id) {
+    var p = APP.project(id);
+    return p ? p.name : 'من غير مشروع';
+  };
+
+  APP.slotFor = function (slot) {
+    var slots = APP.LAYOUT.slots;
+    return slots[((slot || 0) % slots.length)];
+  };
+  APP.deptGeometry = function (dept) {
+    if (!dept) return APP.LAYOUT.slots[0];
+    if (dept.x != null && dept.z != null) return { x: dept.x, z: dept.z, w: dept.w || 6, d: dept.d || 4 };
+    return APP.slotFor(dept.slot);
+  };
+  APP.freeSlot = function () {
+    var used = APP.state.departments.map(function (d) { return d.slot; });
+    for (var i = 0; i < APP.LAYOUT.slots.length; i++) if (used.indexOf(i) === -1) return i;
+    return APP.state.departments.length % APP.LAYOUT.slots.length;
+  };
+
+  /* ---------- permissions (local preview only) ---------- */
+  APP.role = function () { return APP.state.settings.role || 'owner'; };
+  APP.isOwner = function () { return APP.role() === 'owner'; };
+  APP.viewer = function () {
+    if (APP.role() === 'team') return APP.person(APP.state.settings.viewAsPersonId);
+    return null;
+  };
+  APP.visibleTasks = function () {
+    var all = APP.state.tasks;
+    var r = APP.role();
+    if (r === 'owner') return all;
+    if (r === 'team') {
+      var me = APP.viewer();
+      if (!me) return all;
+      return all.filter(function (t) { return t.ownerId === me.id || t.deptId === me.deptId; });
+    }
+    var pid = APP.state.settings.viewAsProjectId;
+    return all.filter(function (t) { return t.projectId === pid; });
+  };
+  APP.visiblePeople = function () {
+    var r = APP.role();
+    if (r === 'owner') return APP.state.people;
+    if (r === 'team') {
+      var me = APP.viewer();
+      if (!me) return APP.state.people;
+      return APP.state.people.filter(function (p) { return p.deptId === me.deptId || p.id === me.id; });
+    }
+    return [];
+  };
+  APP.canSeeLeads = function () {
+    return APP.isOwner() && APP.state.org.showLeads !== false && APP.state.settings.showLeads !== false;
+  };
+  APP.canEdit = function () { return APP.isOwner(); };
+
+  /* ---------- task helpers ---------- */
+  APP.tasksOf = function (personId) {
+    return APP.state.tasks.filter(function (t) { return t.ownerId === personId; });
+  };
+  APP.openTasksOf = function (personId) {
+    return APP.tasksOf(personId).filter(function (t) { return t.status !== 'done'; });
+  };
+  APP.lastUpdateOf = function (personId) {
+    var mine = APP.tasksOf(personId);
+    var latest = null;
+    mine.forEach(function (t) {
+      var cand = [{ at: t.updatedAt, text: 'آخر تحديث على «' + t.title + '»' }];
+      (t.history || []).forEach(function (h) {
+        if (h.byId === personId || h.toId === personId) {
+          cand.push({ at: h.at, text: 'حوّل «' + t.title + '»' + (h.toId === personId ? ' ليك' : ' منه') });
+        }
+      });
+      cand.forEach(function (c) {
+        if (!c.at) return;
+        if (!latest || new Date(c.at) > new Date(latest.at)) latest = c;
+      });
+    });
+    return latest;
+  };
+  APP.counts = function () {
+    var today = APP.localISO();
+    var list = APP.visibleTasks();
+    var out = { late: [], today: [], decision: [], open: 0, done: 0 };
+    list.forEach(function (t) {
+      if (t.status === 'done') { out.done++; return; }
+      out.open++;
+      if (t.due && t.due < today) out.late.push(t);
+      else if (t.due === today) out.today.push(t);
+      if (t.needsDecision) out.decision.push(t);
+    });
+    return out;
+  };
+
+  APP.toast = function (msg) {
+    var el = document.getElementById('toast');
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.remove('hidden');
+    clearTimeout(APP._toastT);
+    APP._toastT = setTimeout(function () { el.classList.add('hidden'); }, 2600);
+  };
+
+  APP.flashSaved = function () {
+    var el = document.getElementById('saveState');
+    if (!el) return;
+    var t = new Date();
+    var hh = String(t.getHours()).padStart(2, '0') + ':' + String(t.getMinutes()).padStart(2, '0');
+    el.textContent = 'محفوظ ' + hh;
+    el.classList.add('is-saving');
+    clearTimeout(APP._saveT);
+    APP._saveT = setTimeout(function () { el.classList.remove('is-saving'); }, 1200);
+  };
+})();
+
+/* ---- 02-views.js ---- */
+/* ===== 02 · views: office, today, tasks, leads, settings ===== */
+(function () {
+  'use strict';
+  var APP = window.APP;
+  var esc = APP.esc;
+
+  function $(sel, root) { return (root || document).querySelector(sel); }
+  APP.$ = $;
+
+  APP.personPos = function (p) {
+    var dept = APP.dept(p.deptId);
+    var g = APP.deptGeometry(dept);
+    var mates = APP.state.people.filter(function (q) { return q.deptId === p.deptId; });
+    var i = Math.max(mates.indexOf(p), 0);
+    var n = Math.max(mates.length, 1);
+    var cols = Math.min(n, 3);
+    var col = i % cols;
+    var row = Math.floor(i / cols);
+    var dx = (col - (cols - 1) / 2) * (g.w / (cols + 0.9));
+    var dz = row * 1.15 - 0.35;
+    return { x: g.x + dx, z: g.z + dz };
+  };
+
+  APP.personInDept = function (p, deptId) {
+    var ids = (p && p.deptIds && p.deptIds.length) ? p.deptIds : [p ? p.deptId : null];
+    return ids.indexOf(deptId) !== -1;
+  };
+  APP.deptNamesOf = function (p) {
+    var ids = (p && p.deptIds && p.deptIds.length) ? p.deptIds : [p ? p.deptId : null];
+    return ids.map(function (id) { return APP.deptName(id); }).filter(Boolean).join(' · ');
+  };
+
+  APP.badgesHTML = function (p) {
+    var out = '';
+    if (p.demo) out += '<span class="badge-demo">ديمو</span> ';
+    if (p.kind === 'assistant') out += '<span class="badge-kind">مساعد AI</span> ';
+    else if (p.kind === 'member') out += '<span class="badge-kind">حساب</span> ';
+    else out += '<span class="badge-kind">أفاتار</span> ';
+    return out;
+  };
+
+  APP.effectiveMode = function () {
+    var m = APP.state.settings.mode || 'auto';
+    if (m === '2d') return '2d';
+    if (m === '3d') return '3d';
+    if (window.innerWidth < 980) return '2d';
+    return '3d';
+  };
+
+  /* ---------------- shell ---------------- */
+  APP.renderShell = function () {
+    var st = APP.state;
+    $('#brandName').textContent = st.org.name || 'مكتب';
+    $('#brandTag').textContent = st.org.tagline || '';
+    var role = APP.role();
+    var sel = $('#roleSelect');
+    if (sel.value !== role) sel.value = role;
+
+    document.querySelectorAll('[data-owner-only]').forEach(function (el) {
+      el.classList.toggle('hidden', role !== 'owner');
+    });
+    document.querySelectorAll('#mainTabs .tab').forEach(function (b) {
+      b.classList.toggle('is-on', b.dataset.view === st.settings.view);
+    });
+
+    var banner = $('#roleBanner');
+    if (role === 'owner') {
+      banner.classList.add('hidden');
+    } else {
+      var me = APP.viewer();
+      banner.classList.remove('hidden');
+      if (role === 'team') {
+        banner.textContent = 'معاينة دور الفريق' + (me ? ' — ' + me.name + ' (' + APP.deptName(me.deptId) + ')' : '') +
+          ' · بيشوف مهامه ومهام قسمه بس، ومن غير إعدادات. الأدوار دي معاينة محلية، مفيش تسجيل دخول حقيقي لسه.';
+      } else {
+        banner.textContent = 'معاينة دور العميل — ' + APP.projectName(st.settings.viewAsProjectId) +
+          ' · بيشوف مشروعه ومخرجاته بس، من غير أسعار أو عملاء تانيين. معاينة محلية، مفيش تسجيل دخول حقيقي لسه.';
+      }
+    }
+    var btn = $('#modeToggle');
+    if (btn) btn.textContent = APP.effectiveMode() === '3d' ? 'وضع 2D' : 'وضع 3D';
+  };
+
+  APP.render = function () {
+    APP.renderShell();
+    var v = APP.state.settings.view;
+    ['office', 'today', 'tasks', 'leads', 'settings'].forEach(function (name) {
+      var el = document.getElementById('view-' + name);
+      if (el) el.classList.toggle('hidden', name !== v);
+    });
+    if (v === 'office') APP.renderOffice();
+    else if (v === 'today') APP.renderToday();
+    else if (v === 'tasks') APP.renderTasks();
+    else if (v === 'leads') APP.renderLeads();
+    else if (v === 'settings') APP.renderSettings();
+  };
+
+  /* ---------------- office ---------------- */
+  APP.mapListHTML = function () {
+    var people = APP.visiblePeople();
+    var html = '';
+    APP.state.departments.forEach(function (d) {
+      var members = people.filter(function (p) { return APP.personInDept(p, d.id); });
+      if (!members.length && !APP.isOwner()) return;
+      html += '<div class="map-group"><div class="map-group-title" style="color:' + esc(d.color) + '">' + esc(d.name) + '</div>';
+      members.forEach(function (p) {
+        var open = APP.openTasksOf(p.id).length;
+        html += '<button class="map-item" data-action="open-person" data-id="' + p.id + '">' +
+          '<span class="map-dot" style="background:' + esc(p.color || '#2f7fb5') + '"></span>' +
+          '<span class="map-item-main"><span class="map-item-name">' + esc(p.name) + ' ' + APP.badgesHTML(p) + '</span>' +
+          '<span class="map-item-sub">' + esc(p.title || '') + ' · ' + esc(APP.PERSON_STATUS[p.status || 'available'].label) + '</span></span>' +
+          '<span class="map-item-count">' + open + '</span></button>';
+      });
+      html += '</div>';
+    });
+    if (APP.isOwner()) {
+      html += '<div class="map-group"><div class="map-group-title">أماكن</div>' +
+        '<button class="map-item" data-action="focus" data-target="reception"><span class="map-dot" style="background:#2f7fb5"></span>' +
+        '<span class="map-item-main"><span class="map-item-name">الاستقبال</span><span class="map-item-sub">أول ما تدخل المكتب</span></span></button>' +
+        '<button class="map-item" data-action="focus" data-target="meeting"><span class="map-dot" style="background:#3fd6c8"></span>' +
+        '<span class="map-item-main"><span class="map-item-name">غرفة الاجتماعات</span><span class="map-item-sub">مراجعة العروض والقرارات</span></span></button>' +
+        '<button class="map-item" data-action="focus" data-target="board"><span class="map-dot" style="background:#f0b13c"></span>' +
+        '<span class="map-item-main"><span class="map-item-name">لوحة المهام</span><span class="map-item-sub">كل الشغل على الحيطة</span></span></button></div>';
+    }
+    return html;
+  };
+
+  APP.planHTML = function () {
+    var L = APP.LAYOUT;
+    var s = 26;
+    var parts = [];
+    parts.push('<svg class="plan-svg" viewBox="-13.6 -9.6 27.2 19.2" role="img" aria-label="خطة المكتب من فوق">');
+    parts.push('<rect x="-13" y="-9" width="26" height="18" rx="0.6" fill="#f2f7fc" stroke="#c9d8e8" stroke-width="0.12"/>');
+    /* grid */
+    for (var gx = -12; gx <= 12; gx += 2) parts.push('<line x1="' + gx + '" y1="-9" x2="' + gx + '" y2="9" stroke="#e6eef7" stroke-width="0.05"/>');
+    for (var gz = -8; gz <= 8; gz += 2) parts.push('<line x1="-13" y1="' + gz + '" x2="13" y2="' + gz + '" stroke="#e6eef7" stroke-width="0.05"/>');
+
+    /* fixed zones */
+    var fixed = [
+      { name: 'الاستقبال', g: L.reception, color: '#2f7fb5', target: 'reception' },
+      { name: 'غرفة الاجتماعات', g: L.meeting, color: '#3fd6c8', target: 'meeting' }
+    ];
+    fixed.forEach(function (f) {
+      parts.push('<g class="plan-zone" data-action="focus" data-target="' + f.target + '">' +
+        '<rect x="' + (f.g.x - f.g.w / 2) + '" y="' + (f.g.z - f.g.d / 2) + '" width="' + f.g.w + '" height="' + f.g.d +
+        '" rx="0.3" fill="' + f.color + '22" stroke="' + f.color + '99" stroke-width="0.09"/>' +
+        '<text x="' + f.g.x + '" y="' + (f.g.z - f.g.d / 2 + 0.6) + '" font-size="0.62" fill="#3a5573" text-anchor="middle">' + esc(f.name) + '</text></g>');
+    });
+
+    /* departments */
+    APP.state.departments.forEach(function (d) {
+      var g = APP.deptGeometry(d);
+      parts.push('<g class="plan-zone" data-action="focus-dept" data-id="' + d.id + '">' +
+        '<rect x="' + (g.x - g.w / 2) + '" y="' + (g.z - g.d / 2) + '" width="' + g.w + '" height="' + g.d +
+        '" rx="0.3" fill="' + d.color + '1f" stroke="' + d.color + 'aa" stroke-width="0.1"/>' +
+        '<text x="' + g.x + '" y="' + (g.z - g.d / 2 + 0.55) + '" font-size="0.6" fill="' + d.color + '" text-anchor="middle" font-weight="bold">' + esc(d.name) + '</text></g>');
+    });
+
+    /* task board on the back wall */
+    parts.push('<g class="plan-zone" data-action="focus" data-target="board">' +
+      '<rect x="-4" y="-8.9" width="8" height="0.7" rx="0.2" fill="#f0b13c33" stroke="#f0b13c" stroke-width="0.08"/>' +
+      '<text x="0" y="-8.42" font-size="0.5" fill="#9a6412" text-anchor="middle">لوحة المهام</text></g>');
+
+    /* people */
+    APP.visiblePeople().forEach(function (p) {
+      var pos = APP.personPos(p);
+      var st = APP.PERSON_STATUS[p.status || 'available'];
+      var open = APP.openTasksOf(p.id).length;
+      parts.push('<g class="plan-avatar" data-action="open-person" data-id="' + p.id + '">' +
+        '<circle cx="' + pos.x + '" cy="' + pos.z + '" r="0.62" fill="' + (p.color || '#2f7fb5') + '"/>' +
+        '<circle cx="' + (pos.x + 0.44) + '" cy="' + (pos.z - 0.44) + '" r="0.19" fill="' + st.color + '" stroke="#fff" stroke-width="0.07"/>' +
+        '<text x="' + pos.x + '" y="' + (pos.z + 0.19) + '" font-size="0.5" fill="#fff" text-anchor="middle">' + esc(APP.initials(p.name)) + '</text>' +
+        '<text x="' + pos.x + '" y="' + (pos.z + 1.15) + '" font-size="0.42" fill="#2b4a68" text-anchor="middle">' + esc(p.name) + (open ? ' (' + open + ')' : '') + '</text></g>');
+    });
+    parts.push('</svg>');
+    parts.push('<div class="plan-legend"><span>خطة المكتب من فوق — دوس على أي حد أو قسم</span>' +
+      '<span>🟢 متاح</span><span>🟠 مشغول</span><span>⚪ خارج المكتب</span></div>');
+    return parts.join('');
+  };
+
+  APP.renderOffice = function () {
+    var mode = APP.effectiveMode();
+    var canvas = $('#scene');
+    var plan = $('#plan2d');
+    var msg = $('#stageMsg');
+    if (mode === '2d') {
+      canvas.classList.add('hidden');
+      plan.classList.remove('hidden');
+      plan.innerHTML = APP.planHTML();
+      if (msg) msg.classList.add('hidden');
+    } else {
+      plan.classList.add('hidden');
+      canvas.classList.remove('hidden');
+      var ok = APP.start3D();
+      if (msg) {
+        if (ok) { msg.classList.add('hidden'); }
+        else {
+          msg.classList.remove('hidden');
+          msg.innerHTML = 'المتصفح ده مش قادر يشغّل الـ 3D هنا.<br>بنفس الشغل موجود في <b>الخطة 2D</b> — دوس «وضع 2D» فوق.';
+        }
+      }
+    }
+    var stage = document.querySelector('.stage-wrap');
+    if (stage) stage.classList.toggle('mode-2d', mode === '2d');
+    $('#mapList').innerHTML = APP.mapListHTML();
+    if (APP.openPersonId) APP.renderPersonCard(APP.openPersonId);
+  };
+
+  APP.start3D = function () {
+    if (!window.THREE) return false;
+    if (!APP.three) {
+      try {
+        APP.three = window.Office3D.init(document.getElementById('scene'), {
+          onPerson: function (id) { APP.openPerson(id); },
+          onDept: function (id) { APP.openDept(id); },
+          onBoard: function () { APP.go('tasks'); }
+        });
+      } catch (e) {
+        APP.three = null;
+        if (window.console) console.warn('3D init failed', e);
+        return false;
+      }
+    }
+    if (!APP.three) return false;
+    try { APP.three.setState(APP.state); } catch (e) { return false; }
+    return true;
+  };
+
+  /* ---------------- person card ---------------- */
+  APP.openPerson = function (id) {
+    APP.openPersonId = id;
+    APP.renderPersonCard(id);
+  };
+  APP.closePerson = function () {
+    APP.openPersonId = null;
+    var el = $('#personCard');
+    el.classList.add('hidden');
+    el.innerHTML = '';
+  };
+
+  APP.renderPersonCard = function (id) {
+    var p = APP.person(id);
+    var el = $('#personCard');
+    if (!p) { APP.closePerson(); return; }
+    var dept = APP.dept(p.deptId);
+    var tasks = APP.visibleTasks().filter(function (t) { return t.ownerId === p.id; });
+    var open = tasks.filter(function (t) { return t.status !== 'done'; });
+    var last = APP.lastUpdateOf(p.id);
+    var status = p.status || 'available';
+
+    var html = '<div class="drawer-head">' +
+      '<button class="drawer-close" data-action="close-drawer" aria-label="قفل">✕</button>' +
+      '<div class="person-top">' +
+      '<div class="person-avatar" style="background:' + esc(p.color || '#2f7fb5') + '">' + esc(APP.initials(p.name)) + '</div>' +
+      '<div><h3 class="person-name">' + esc(p.name) + '</h3>' +
+      '<p class="person-title">' + esc(p.title || '') + (APP.deptNamesOf(p) ? ' · ' + esc(APP.deptNamesOf(p)) : '') + '</p>' +
+      '<div class="tiny" style="margin-top:4px">' + APP.badgesHTML(p) + '</div></div></div></div>';
+
+    html += '<div class="drawer-body">';
+    html += '<dl class="kv"><dt>المسؤوليات</dt><dd>' + esc(p.responsibilities || 'مش مكتوبة — تعدلها من الإعدادات') + '</dd></dl>';
+    html += '<dl class="kv"><dt>الحالة (يدوي)</dt><dd><div class="status-pills">';
+    Object.keys(APP.PERSON_STATUS).forEach(function (k) {
+      html += '<button class="pill ' + (status === k ? 'is-on' : '') + '" data-action="set-status" data-id="' + p.id + '" data-status="' + k + '">' +
+        APP.PERSON_STATUS[k].label + '</button>';
+    });
+    html += '</div><div class="tiny muted" style="margin-top:6px">مفيش مصدر حقيقي للحالة، فبتتحدد بإيدك.</div></dd></dl>';
+
+    html += '<dl class="kv"><dt>المهام المفتوحة (' + open.length + ')</dt><dd>';
+    if (!open.length) html += '<div class="empty">مفيش مهام مفتوحة دلوقتي.</div>';
+    open.forEach(function (t) {
+      var due = APP.dueLabel(t.due, t.status);
+      html += '<div class="mini-task" data-action="task-open" data-id="' + t.id + '">' +
+        '<div class="mini-task-title">' + esc(t.title) + '</div>' +
+        '<div class="mini-task-meta"><span class="tag ' + APP.STATUS[t.status].cls + '">' + APP.STATUS[t.status].label + '</span>' +
+        '<span>' + esc(APP.projectName(t.projectId)) + '</span><span>' + esc(due.text) + '</span></div></div>';
+    });
+    html += '</dd></dl>';
+
+    html += '<dl class="kv"><dt>آخر تحديث</dt><dd>' + (last ? esc(last.text) + '<div class="tiny muted">' + esc(APP.fmtWhen(last.at)) + '</div>' : '<span class="muted">مفيش تحديث مسجل</span>') + '</dd></dl>';
+
+    if (APP.canEdit()) {
+      html += '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px">' +
+        '<button class="btn sm" data-action="new-task" data-person="' + p.id + '">+ مهمة ليه</button>' +
+        '<button class="btn sm ghost" data-action="person-edit" data-id="' + p.id + '">تعديل بياناته</button>' +
+        '</div>';
+    }
+    html += '</div>';
+    el.innerHTML = html;
+    el.classList.remove('hidden');
+  };
+
+  APP.openDept = function (deptId) {
+    var d = APP.dept(deptId);
+    if (!d) return;
+    var members = APP.visiblePeople().filter(function (p) { return APP.personInDept(p, d.id); });
+    var tasks = APP.visibleTasks().filter(function (t) { return t.deptId === d.id; });
+    var body = '<div class="field"><label>أعضاء القسم</label>';
+    body += members.length ? members.map(function (p) {
+      return '<div class="mini-task" data-action="open-person" data-id="' + p.id + '"><div class="mini-task-title">' + esc(p.name) + '</div>' +
+        '<div class="mini-task-meta"><span>' + esc(p.title || '') + '</span><span>' + APP.openTasksOf(p.id).length + ' مهمة مفتوحة</span></div></div>';
+    }).join('') : '<div class="empty">مفيش حد في القسم ده.</div>';
+    body += '</div><div class="field"><label>مهام القسم (' + tasks.filter(function (t) { return t.status !== 'done'; }).length + ' مفتوحة)</label>';
+    body += tasks.filter(function (t) { return t.status !== 'done'; }).map(function (t) {
+      return '<div class="mini-task" data-action="task-open" data-id="' + t.id + '"><div class="mini-task-title">' + esc(t.title) + '</div>' +
+        '<div class="mini-task-meta"><span class="tag ' + APP.STATUS[t.status].cls + '">' + APP.STATUS[t.status].label + '</span>' +
+        '<span>' + esc(APP.personName(t.ownerId)) + '</span></div></div>';
+    }).join('') || '<div class="empty">مفيش مهام مفتوحة.</div>';
+    body += '</div>';
+    APP.modal('قسم: ' + d.name, body, [{ label: 'قفل', action: 'modal-close', cls: 'ghost' }]);
+  };
+
+  /* ---------------- today ---------------- */
+  APP.taskCardHTML = function (t, opts) {
+    opts = opts || {};
+    var due = APP.dueLabel(t.due, t.status);
+    var late = due.cls === 'late';
+    return '<div class="task-card' + (late ? ' late' : '') + '" data-action="task-open" data-id="' + t.id + '">' +
+      '<div class="task-title">' + esc(t.title) + '</div>' +
+      '<div class="task-meta">' +
+      '<span class="tag ' + APP.STATUS[t.status].cls + '">' + APP.STATUS[t.status].label + '</span>' +
+      (due.cls ? '<span class="tag ' + due.cls + '">' + esc(due.text) + '</span>' : '<span>' + esc(due.text) + '</span>') +
+      '<span>' + esc(APP.personName(t.ownerId)) + '</span>' +
+      (opts.showProject === false ? '' : '<span>' + esc(APP.projectName(t.projectId)) + '</span>') +
+      (t.needsDecision ? '<span class="tag review">مستنية قرار</span>' : '') +
+      '</div></div>';
+  };
+
+  APP.renderToday = function () {
+    var c = APP.counts();
+    var html = '<div class="page-head"><h1>لوحة اليوم</h1>' +
+      '<span class="muted tiny">' + esc(new Intl.DateTimeFormat('ar-EG', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(new Date())) + '</span>' +
+      '<span class="spacer"></span>' +
+      (APP.canEdit() ? '<button class="btn" data-action="new-task">+ مهمة جديدة</button>' : '') +
+      '</div>';
+    html += '<div class="grid-3" style="margin-bottom:14px">' +
+      '<div class="card"><div class="tiny muted">متأخر</div><div style="font-size:26px;font-weight:700;color:var(--bad)">' + c.late.length + '</div></div>' +
+      '<div class="card"><div class="tiny muted">مستحق النهاردة</div><div style="font-size:26px;font-weight:700;color:#3a4fa8">' + c.today.length + '</div></div>' +
+      '<div class="card"><div class="tiny muted">مستني قرارك</div><div style="font-size:26px;font-weight:700;color:#9a6412">' + c.decision.length + '</div></div>' +
+      '</div>';
+
+    html += '<div class="today-grid">';
+    html += '<div class="col-card"><div class="col-head"><span class="dot" style="background:var(--bad)"></span>متأخر (' + c.late.length + ')</div>' +
+      (c.late.length ? c.late.map(function (t) { return APP.taskCardHTML(t); }).join('') : '<div class="empty">مفيش حاجة متأخرة. تمام.</div>') + '</div>';
+    html += '<div class="col-card"><div class="col-head"><span class="dot" style="background:#3a4fa8"></span>مستحق النهاردة (' + c.today.length + ')</div>' +
+      (c.today.length ? c.today.map(function (t) { return APP.taskCardHTML(t); }).join('') : '<div class="empty">مفيش حاجة مستحقة النهاردة.</div>') + '</div>';
+    html += '<div class="col-card"><div class="col-head"><span class="dot" style="background:var(--warn)"></span>مستني قرارك (' + c.decision.length + ')</div>' +
+      (c.decision.length ? c.decision.map(function (t) { return APP.taskCardHTML(t); }).join('') : '<div class="empty">مفيش حاجة مستنية قرار منك.</div>') + '</div>';
+    html += '</div>';
+    $('#view-today').innerHTML = html;
+  };
+
+  /* ---------------- tasks ---------------- */
+  APP.renderTasks = function () {
+    var f = APP._filters = APP._filters || { person: '', project: '', view: 'board' };
+    var list = APP.visibleTasks().slice();
+    if (f.person) list = list.filter(function (t) { return t.ownerId === f.person; });
+    if (f.project) list = list.filter(function (t) { return t.projectId === f.project; });
+
+    var people = APP.visiblePeople();
+    var html = '<div class="page-head"><h1>المهام</h1><span class="spacer"></span>' +
+      '<div class="view-toggle"><button data-action="task-view" data-mode="board" class="' + (f.view === 'board' ? 'is-on' : '') + '">لوحة</button>' +
+      '<button data-action="task-view" data-mode="list" class="' + (f.view === 'list' ? 'is-on' : '') + '">قايمة</button></div>' +
+      (APP.canEdit() ? '<button class="btn" data-action="new-task">+ مهمة جديدة</button>' : '') + '</div>';
+
+    html += '<div class="filters">' +
+      '<select data-filter="person"><option value="">كل الناس</option>' +
+      people.map(function (p) { return '<option value="' + p.id + '"' + (f.person === p.id ? ' selected' : '') + '>' + esc(p.name) + '</option>'; }).join('') +
+      '</select>' +
+      '<select data-filter="project"><option value="">كل المشاريع</option>' +
+      APP.state.projects.map(function (p) { return '<option value="' + p.id + '"' + (f.project === p.id ? ' selected' : '') + '>' + esc(p.name) + '</option>'; }).join('') +
+      '</select>' +
+      '<span class="tiny muted" style="align-self:center">' + list.length + ' مهمة</span></div>';
+
+    if (f.view === 'list') {
+      html += '<div class="table-wrap"><table><thead><tr><th>المهمة</th><th>المشروع</th><th>المسؤول</th><th>القسم</th><th>التسليم</th><th>الحالة</th></tr></thead><tbody>';
+      list.slice().sort(function (a, b) { return String(a.due || '9999').localeCompare(String(b.due || '9999')); }).forEach(function (t) {
+        var due = APP.dueLabel(t.due, t.status);
+        html += '<tr data-action="task-open" data-id="' + t.id + '"><td>' + esc(t.title) + (t.demo ? ' <span class="badge-demo">ديمو</span>' : '') + '</td>' +
+          '<td>' + esc(APP.projectName(t.projectId)) + '</td><td>' + esc(APP.personName(t.ownerId)) + '</td>' +
+          '<td>' + esc(APP.deptName(t.deptId)) + '</td><td>' + esc(due.text) + '</td>' +
+          '<td><span class="tag ' + APP.STATUS[t.status].cls + '">' + APP.STATUS[t.status].label + '</span></td></tr>';
+      });
+      html += '</tbody></table></div>';
+    } else {
+      html += '<div class="board">';
+      APP.STATUS_ORDER.forEach(function (s) {
+        var col = list.filter(function (t) { return t.status === s; });
+        html += '<div class="board-col"><div class="board-col-head"><span class="dot" style="background:' +
+          (s === 'new' ? '#7aa2c8' : s === 'doing' ? '#3fd6c8' : s === 'review' ? '#f0b13c' : '#4ecb8b') + ';width:9px;height:9px;border-radius:50%"></span>' +
+          APP.STATUS[s].label + ' (' + col.length + ')</div>';
+        html += col.map(function (t) { return APP.taskCardHTML(t); }).join('') || '<div class="empty">فاضي</div>';
+        html += '</div>';
+      });
+      html += '</div>';
+    }
+    $('#view-tasks').innerHTML = html;
+  };
+
+  /* ---------------- leads ---------------- */
+  APP.renderLeads = function () {
+    var el = $('#view-leads');
+    if (!APP.canSeeLeads()) {
+      el.innerHTML = '<div class="card"><div class="section-title">العملاء</div><div class="empty">قسم العملاء مقفول (شوف الإعدادات › البيانات لو عايز تفتحه).</div></div>';
+      return;
+    }
+    var rows = APP.state.leads.slice().sort(function (a, b) { return String(a.nextDate || '').localeCompare(String(b.nextDate || '')); });
+    var html = '<div class="page-head"><h1>العملاء والمبيعات</h1><span class="spacer"></span>' +
+      '<button class="btn" data-action="lead-new">+ عميل جديد</button></div>';
+    if (!rows.length) {
+      html += '<div class="card"><div class="empty">مفيش عملاء مسجلين. ضيف أول عميل.</div></div>';
+    } else {
+      html += '<div class="table-wrap"><table><thead><tr><th>العميل</th><th>المرحلة</th><th>آخر تواصل</th><th>الخطوة الجاية</th><th>تاريخها</th><th>المصدر</th></tr></thead><tbody>';
+      rows.forEach(function (l) {
+        var d = l.nextDate ? APP.dayDiff(l.nextDate) : null;
+        var flag = d != null && d < 0 ? ' <span class="tag late">متأخر</span>' : (d === 0 ? ' <span class="tag today">النهاردة</span>' : '');
+        html += '<tr data-action="lead-open" data-id="' + l.id + '"><td>' + esc(l.name) + (l.demo ? ' <span class="badge-demo">ديمو</span>' : '') + '</td>' +
+          '<td><span class="stage-badge">' + esc(l.stage) + '</span></td>' +
+          '<td>' + esc(l.lastContact ? APP.fmtShort(l.lastContact) : '—') + '</td>' +
+          '<td>' + esc(l.nextAction || '—') + '</td>' +
+          '<td>' + esc(l.nextDate ? APP.fmtShort(l.nextDate) : '—') + flag + '</td>' +
+          '<td>' + esc(l.source || '—') + '</td></tr>';
+      });
+      html += '</tbody></table></div>';
+    }
+    html += '<div class="tiny muted" style="margin-top:10px">المتابعة هنا تسجيل داخلي بس — التطبيق مش بيبعت رسايل ولا بيكلم حد من نفسه.</div>';
+    el.innerHTML = html;
+  };
+})();
+
+/* ---- 03-settings.js ---- */
+/* ===== 03 · settings view, modal shell, form builders ===== */
+(function () {
+  'use strict';
+  var APP = window.APP;
+  var esc = APP.esc;
+  var $ = APP.$;
+
+  /* ---------------- modal shell ---------------- */
+  APP.modal = function (title, bodyHTML, buttons) {
+    var root = document.getElementById('modalRoot');
+    var btns = (buttons || [{ label: 'قفل', action: 'modal-close', cls: 'ghost' }]);
+    var foot = btns.map(function (b) {
+      return '<button type="' + (b.submit ? 'submit' : 'button') + '" class="btn ' + (b.cls || '') + '"' +
+        (b.action ? ' data-action="' + b.action + '"' : '') +
+        (b.id ? ' data-id="' + b.id + '"' : '') + '>' + esc(b.label) + '</button>';
+    }).join('');
+    root.innerHTML = '<div class="modal-backdrop" data-action="modal-backdrop">' +
+      '<div class="modal" role="dialog" aria-modal="true"><div class="modal-head"><h3>' + esc(title) + '</h3>' +
+      '<button class="icon-btn" data-action="modal-close" style="background:#f1f5fa;border:1px solid #e3ebf4;color:#4c6079">✕</button></div>' +
+      '<div class="modal-body">' + bodyHTML + '</div>' +
+      '<div class="modal-foot">' + foot + '</div></div></div>';
+    var first = root.querySelector('input,select,textarea');
+    if (first && window.innerWidth > 700) { try { first.focus(); } catch (e) {} }
+  };
+
+  APP.closeModal = function () {
+    document.getElementById('modalRoot').innerHTML = '';
+  };
+
+  /* ---------------- form builders ---------------- */
+  APP.taskFormHTML = function (task, presetPersonId) {
+    var t = task || {
+      title: '', projectId: APP.state.projects[0] ? APP.state.projects[0].id : '',
+      ownerId: presetPersonId || (APP.state.people[0] || {}).id, deptId: '', due: APP.localISO(),
+      status: 'new', output: '', needsDecision: false
+    };
+    var people = APP.state.people;
+    var out = '<form data-form="task" data-id="' + (task ? task.id : '') + '">';
+    out += '<div class="field"><label>اسم المهمة</label><input name="title" required value="' + esc(t.title) + '" placeholder="مثال: تجهيز طلب ٥ أجهزة"></div>';
+    out += '<div class="row-2">';
+    out += '<div class="field"><label>المشروع</label><select name="projectId">' +
+      APP.state.projects.map(function (p) { return '<option value="' + p.id + '"' + (t.projectId === p.id ? ' selected' : '') + '>' + esc(p.name) + '</option>'; }).join('') +
+      '</select></div>';
+    out += '<div class="field"><label>المسؤول عن التسليم</label><select name="ownerId">' +
+      people.map(function (p) { return '<option value="' + p.id + '"' + (t.ownerId === p.id ? ' selected' : '') + '>' + esc(p.name) + ' — ' + esc(APP.deptName(p.deptId)) + '</option>'; }).join('') +
+      '</select></div></div>';
+    out += '<div class="row-2">';
+    out += '<div class="field"><label>تاريخ التسليم</label><input type="date" name="due" value="' + esc(t.due || '') + '"></div>';
+    out += '<div class="field"><label>الحالة</label><select name="status">' +
+      APP.STATUS_ORDER.map(function (s) { return '<option value="' + s + '"' + (t.status === s ? ' selected' : '') + '>' + APP.STATUS[s].label + '</option>'; }).join('') +
+      '</select></div></div>';
+    out += '<div class="field"><label>المخرج المطلوب</label><textarea name="output" placeholder="إيه اللي المفروض يتسلّم بالظبط؟">' + esc(t.output || '') + '</textarea></div>';
+    out += '<div class="field"><label class="switch"><input type="checkbox" name="needsDecision"' + (t.needsDecision ? ' checked' : '') + '> مستنية قرار من المالك</label></div>';
+    out += '</form>';
+    return out;
+  };
+
+  APP.handoverFormHTML = function (task) {
+    var people = APP.state.people.filter(function (p) { return p.id !== task.ownerId; });
+    var out = '<form data-form="handover" data-id="' + task.id + '">';
+    out += '<div class="field"><label>اللي بيتسلّم</label><input name="what" required placeholder="مثال: عرض السعر جاهز للمراجعة" value=""></div>';
+    out += '<div class="field"><label>لمين (المسؤول الجديد)</label><select name="toId">' +
+      people.map(function (p) { return '<option value="' + p.id + '">' + esc(p.name) + ' — ' + esc(APP.deptName(p.deptId)) + '</option>'; }).join('') +
+      '</select></div>';
+    out += '<div class="field"><label>الخطوة الجاية عند مين</label><select name="nextOwnerId">' +
+      '<option value="">نفس الشخص اللي بيستلم</option>' +
+      people.map(function (p) { return '<option value="' + p.id + '">' + esc(p.name) + '</option>'; }).join('') +
+      '</select></div>';
+    out += '<div class="field"><label>ملاحظة</label><input name="note" placeholder="اختياري"></div>';
+    out += '<div class="field"><label>حالة المهمة بعد التحويل</label><select name="status">' +
+      APP.STATUS_ORDER.map(function (s) { return '<option value="' + s + '"' + (s === 'review' ? ' selected' : '') + '>' + APP.STATUS[s].label + '</option>'; }).join('') +
+      '</select></div>';
+    out += '<div class="tiny muted">التحويل بيتسجل باسم ' + esc(APP.personName(task.ownerId)) + ' (اللي ماسكها دلوقتي).</div>';
+    out += '</form>';
+    return out;
+  };
+
+  APP.personFormHTML = function (p) {
+    var person = p || { name: '', title: '', deptId: (APP.state.departments[0] || {}).id, access: 'member', kind: 'demo', status: 'available', responsibilities: '', color: '#2f7fb5' };
+    var picked = (person.deptIds && person.deptIds.length) ? person.deptIds : [person.deptId];
+    var out = '<form data-form="person" data-id="' + (p ? p.id : '') + '">';
+    out += '<div class="row-2"><div class="field"><label>الاسم</label><input name="name" required value="' + esc(person.name) + '"></div>' +
+      '<div class="field"><label>المسمى</label><input name="title" value="' + esc(person.title || '') + '" placeholder="مثال: مبيعات"></div></div>';
+    out += '<div class="field"><label>الأقسام (تقدر تحط نفس الشخص في أكتر من دور)</label><div class="check-grid">' +
+      APP.state.departments.map(function (d) {
+        return '<label class="check"><input type="checkbox" name="deptIds" value="' + d.id + '"' + (picked.indexOf(d.id) !== -1 ? ' checked' : '') + '>' + esc(d.name) + '</label>';
+      }).join('') + '</div></div>';
+    out += '<div class="row-2"><div class="field"><label>النوع</label><select name="kind">' +
+      '<option value="demo"' + (person.kind === 'demo' ? ' selected' : '') + '>ديمو (أفاتار قابل للمسح)</option>' +
+      '<option value="member"' + (person.kind === 'member' ? ' selected' : '') + '>موظف حقيقي</option>' +
+      '</select></div>';
+    out += '<div class="field"><label>الحالة</label><select name="status">' +
+      Object.keys(APP.PERSON_STATUS).map(function (k) { return '<option value="' + k + '"' + (person.status === k ? ' selected' : '') + '>' + APP.PERSON_STATUS[k].label + '</option>'; }).join('') +
+      '</select></div></div>';
+    out += '<div class="field"><label>اللون</label><input type="color" name="color" value="' + esc(person.color || '#2f7fb5') + '"></div>';
+    out += '<div class="field"><label>المسؤوليات</label><textarea name="responsibilities">' + esc(person.responsibilities || '') + '</textarea></div>';
+    out += '<div class="tiny muted">مفيش تسجيل دخول حقيقي لسه، فكل الناس هنا بيفتحوا من نفس الجهاز.</div>';
+    out += '</form>';
+    return out;
+  };
+
+  APP.deptFormHTML = function (d) {
+    var dept = d || { name: '', color: '#3fd6c8', slot: APP.freeSlot() };
+    var out = '<form data-form="dept" data-id="' + (d ? d.id : '') + '">';
+    out += '<div class="field"><label>اسم القسم</label><input name="name" required value="' + esc(dept.name) + '"></div>';
+    out += '<div class="row-2"><div class="field"><label>اللون</label><input type="color" name="color" value="' + esc(dept.color) + '"></div>';
+    out += '<div class="field"><label>المكان في المكتب</label><select name="slot">' +
+      APP.LAYOUT.slots.map(function (s, i) {
+        var taken = APP.state.departments.some(function (x) { return x.slot === i && (!d || x.id !== d.id); });
+        return '<option value="' + i + '"' + (dept.slot === i ? ' selected' : '') + '>مكان ' + (i + 1) + (taken ? ' (مشغول)' : '') + '</option>';
+      }).join('') + '</select></div></div>';
+    out += '</form>';
+    return out;
+  };
+
+  APP.leadFormHTML = function (l) {
+    var lead = l || { name: '', phone: '', stage: APP.STAGES[0], lastContact: APP.localISO(), nextAction: '', nextDate: APP.addDaysISO(1), source: '', note: '' };
+    var out = '<form data-form="lead" data-id="' + (l ? l.id : '') + '">';
+    out += '<div class="row-2"><div class="field"><label>اسم العميل</label><input name="name" required value="' + esc(lead.name) + '"></div>' +
+      '<div class="field"><label>التليفون</label><input name="phone" value="' + esc(lead.phone || '') + '"></div></div>';
+    out += '<div class="row-2"><div class="field"><label>المرحلة</label><select name="stage">' +
+      APP.STAGES.map(function (s) { return '<option value="' + esc(s) + '"' + (lead.stage === s ? ' selected' : '') + '>' + esc(s) + '</option>'; }).join('') +
+      '</select></div><div class="field"><label>آخر تواصل</label><input type="date" name="lastContact" value="' + esc(lead.lastContact || '') + '"></div></div>';
+    out += '<div class="row-2"><div class="field"><label>الخطوة الجاية</label><input name="nextAction" value="' + esc(lead.nextAction || '') + '"></div>' +
+      '<div class="field"><label>تاريخها</label><input type="date" name="nextDate" value="' + esc(lead.nextDate || '') + '"></div></div>';
+    out += '<div class="field"><label>المصدر</label><input name="source" value="' + esc(lead.source || '') + '" placeholder="واتساب / إنستجرام / زيارة"></div>';
+    out += '<div class="field"><label>ملاحظات</label><textarea name="note">' + esc(lead.note || '') + '</textarea></div>';
+    out += '</form>';
+    return out;
+  };
+
+  /* ---------------- settings ---------------- */
+  APP.renderSettings = function () {
+    var st = APP.state;
+    var tab = st.settings.settingsTab || 'office';
+    var nav = [['office', 'المكتب والهوية'], ['team', 'الفريق'], ['depts', 'الأقسام'], ['access', 'الصلاحيات والتوصيلات'], ['data', 'البيانات']];
+    var html = '<div class="page-head"><h1>الإعدادات</h1><span class="spacer"></span>' +
+      '<span class="tiny muted">كل تغيير بيتحفظ على الجهاز لوحده</span></div>';
+    html += '<div class="settings-grid"><div class="settings-nav">' +
+      nav.map(function (n) {
+        return '<button data-action="settings-tab" data-tab="' + n[0] + '" class="' + (tab === n[0] ? 'is-on' : '') + '">' + n[1] + '</button>';
+      }).join('') + '</div><div id="settingsPanel">';
+
+    if (tab === 'office') {
+      var o = st.org;
+      html += '<div class="card"><div class="section-title">بيانات المكتب</div>' +
+        '<form data-form="org">' +
+        '<div class="row-2"><div class="field"><label>الاسم</label><input name="name" value="' + esc(o.name) + '"></div>' +
+        '<div class="field"><label>الجملة التعريفية</label><input name="tagline" value="' + esc(o.tagline) + '"></div></div>' +
+        '<div class="field"><label>البيع إيه</label><input name="field" value="' + esc(o.field) + '"></div>' +
+        '<div class="field"><label>العنوان</label><input name="address" value="' + esc(o.address) + '"></div>' +
+        '<div class="row-2"><div class="field"><label>تليفون / واتساب</label><input name="phone" value="' + esc(o.phone) + '"></div>' +
+        '<div class="field"><label>فيسبوك</label><input name="facebook" value="' + esc(o.facebook) + '"></div></div>' +
+        '<div class="row-2"><div class="field"><label>اللون الأساسي</label><input type="color" name="primary" value="' + esc(o.primary) + '"></div>' +
+        '<div class="field"><label>لون التمييز</label><input type="color" name="accent" value="' + esc(o.accent) + '"></div></div>' +
+        '<div class="field"><label class="switch"><input type="checkbox" name="showLeads"' + (o.showLeads !== false ? ' checked' : '') + '> يظهر قسم العملاء</label></div>' +
+        '<div class="row-2"><div class="field"><label>شكل المكتب</label><select name="mode">' +
+        '<option value="auto"' + (st.settings.mode === 'auto' ? ' selected' : '') + '>تلقائي (2D على الموبايل)</option>' +
+        '<option value="3d"' + (st.settings.mode === '3d' ? ' selected' : '') + '>3D دايمًا</option>' +
+        '<option value="2d"' + (st.settings.mode === '2d' ? ' selected' : '') + '>2D دايمًا (أسرع)</option>' +
+        '</select></div><div class="field"><label>&nbsp;</label><button class="btn" type="submit">حفظ البيانات</button></div></div>' +
+        '</form></div>';
+    }
+
+    if (tab === 'team') {
+      html += '<div class="card"><div class="section-title">الناس في المكتب <span class="count">' + st.people.length + '</span>' +
+        '<span class="spacer" style="flex:1"></span><button class="mini-btn" data-action="person-new">+ شخص</button></div>';
+      st.people.forEach(function (p) {
+        html += '<div class="list-row"><span class="map-dot" style="background:' + esc(p.color || '#2f7fb5') + '"></span>' +
+          '<span class="grow"><span class="name">' + esc(p.name) + ' ' + APP.badgesHTML(p) + '</span>' +
+          '<span class="sub">' + esc(p.title || '') + ' · ' + esc(APP.deptNamesOf(p)) + ' · ' + APP.openTasksOf(p.id).length + ' مهمة مفتوحة</span></span>' +
+          '<button class="btn sm ghost" data-action="person-edit" data-id="' + p.id + '">تعديل</button>' +
+          (p.access === 'owner' ? '' : '<button class="btn sm danger" data-action="person-delete" data-id="' + p.id + '">مسح</button>') +
+          '</div>';
+      });
+      html += '</div>';
+    }
+
+    if (tab === 'depts') {
+      html += '<div class="card"><div class="section-title">الأقسام <span class="count">' + st.departments.length + '</span>' +
+        '<span style="flex:1"></span><button class="mini-btn" data-action="dept-new">+ قسم</button></div>';
+      st.departments.forEach(function (d) {
+        var n = st.people.filter(function (p) { return APP.personInDept(p, d.id); }).length;
+        html += '<div class="list-row"><span class="map-dot" style="background:' + esc(d.color) + '"></span>' +
+          '<span class="grow"><span class="name">' + esc(d.name) + (d.demo ? ' <span class="badge-demo">ديمو</span>' : '') + '</span>' +
+          '<span class="sub">' + n + ' شخص · مكان ' + ((d.slot || 0) + 1) + ' في المكتب</span></span>' +
+          '<button class="btn sm ghost" data-action="dept-edit" data-id="' + d.id + '">تعديل</button>' +
+          '<button class="btn sm danger" data-action="dept-delete" data-id="' + d.id + '">مسح</button></div>';
+      });
+      html += '</div>';
+    }
+
+    if (tab === 'access') {
+      var me = APP.viewer();
+      html += '<div class="card"><div class="section-title">الأدوار</div>' +
+        '<div class="tiny" style="line-height:1.8">' +
+        '<b>المالك</b> — بيشوف كل حاجة، بيعدل الإعدادات والأقسام والفريق والعملاء.<br>' +
+        '<b>الفريق</b> — بيشوف مهامه ومهام قسمه بس، ومن غير إعدادات ولا عملاء.<br>' +
+        '<b>العميل</b> — بيشوف مشروعه ومخرجاته بس.<br>' +
+        '<span class="muted">دي معاينة محلية للأدوار، مش تسجيل دخول حقيقي. الحسابات الحقيقية محتاجة سيرفر.</span></div>' +
+        '<div class="row-2" style="margin-top:12px">' +
+        '<div class="field"><label>جرّب دور الفريق كأنك</label><select data-action="view-as-person">' +
+        st.people.map(function (p) { return '<option value="' + p.id + '"' + (st.settings.viewAsPersonId === p.id ? ' selected' : '') + '>' + esc(p.name) + ' — ' + esc(APP.deptName(p.deptId)) + '</option>'; }).join('') +
+        '</select></div>' +
+        '<div class="field"><label>جرّب دور العميل على مشروع</label><select data-action="view-as-project">' +
+        st.projects.map(function (p) { return '<option value="' + p.id + '"' + (st.settings.viewAsProjectId === p.id ? ' selected' : '') + '>' + esc(p.name) + '</option>'; }).join('') +
+        '</select></div></div></div>';
+
+      html += '<div class="card" style="margin-top:12px"><div class="section-title">التوصيلات</div>' +
+        ['جوجل كالندر', 'واتساب بيزنس', 'فيسبوك / إنستجرام', 'متجر أونلاين (Shopify)', 'ملفات جوجل درايف'].map(function (n) {
+          return '<div class="integration"><span class="grow"><b style="font-size:12.5px">' + esc(n) + '</b>' +
+            '<div class="tiny muted">مش موصول</div></span><span class="disabled-tag">مقفول</span></div>';
+        }).join('') +
+        '<div class="integration"><span class="grow"><b style="font-size:12.5px">مساعد AI</b>' +
+        '<div class="tiny muted">مفيش مساعد موصول بالمكتب ده، فمفيش أي حاجة بتتكتب باسمه.</div></span><span class="disabled-tag">مش موصول</span></div>' +
+        '<div class="tiny muted">مفيش توصيل بيتبعت منه رسالة أو بيتنشر منه حاجة من غير موافقة صريحة منك.</div></div>';
+    }
+
+    if (tab === 'data') {
+      var demoCount = st.people.filter(function (p) { return p.demo; }).length +
+        st.tasks.filter(function (t) { return t.demo; }).length +
+        st.leads.filter(function (l) { return l.demo; }).length +
+        st.departments.filter(function (d) { return d.demo; }).length;
+      html += '<div class="card"><div class="section-title">البيانات</div>' +
+        '<div class="tiny" style="line-height:1.9">التطبيق بيحفظ كل حاجة على الجهاز ده (المتصفح). ' +
+        'مفيش سيرفر لسه، فمفيش مزامنة بين الموبايل واللابتوب، ومفيش تسجيل دخول حقيقي.</div>' +
+        '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">' +
+        '<button class="btn ghost" data-action="export">نزّل نسخة (JSON)</button>' +
+        '<label class="btn ghost" style="cursor:pointer">ارفع نسخة<input type="file" accept="application/json" data-action="import" style="display:none"></label>' +
+        '</div></div>';
+
+      html += '<div class="card" style="margin-top:12px"><div class="section-title">بيانات الديمو <span class="count">' + demoCount + '</span></div>' +
+        '<div class="tiny muted" style="margin-bottom:10px">العناصر المعلّمة «ديمو» تقدر تمسحها كلها من هنا في مرة واحدة، أو تحمّلها تاني لو مسحتها.</div>' +
+        '<div style="display:flex;gap:8px;flex-wrap:wrap">' +
+        '<button class="btn danger" data-action="demo-clear">امسح بيانات الديمو</button>' +
+        '<button class="btn ghost" data-action="demo-restore">حمّل ديمو من جديد</button>' +
+        '</div></div>';
+
+      html += '<div class="card" style="margin-top:12px"><div class="section-title">تصفير</div>' +
+        '<div class="tiny muted" style="margin-bottom:10px">يمسح كل حاجة ويرجّع المكتب لأول حالة (بديمو). مش بيرجع بعد كده إلا لو نزّلت نسخة.</div>' +
+        '<button class="btn danger" data-action="reset-all">امسح كل حاجة وابدأ من الأول</button></div>';
+    }
+
+    html += '</div></div>';
+    $('#view-settings').innerHTML = html;
+  };
+})();
+
+/* ---- 04-actions.js ---- */
+/* ===== 04 · actions, forms, init ===== */
+(function () {
+  'use strict';
+  var APP = window.APP;
+  var esc = APP.esc;
+  var $ = APP.$;
+
+  APP.go = function (view) {
+    if ((view === 'settings' || view === 'leads') && !APP.isOwner()) {
+      APP.toast('الشاشة دي للمالك بس في المعاينة دي.');
+      return;
+    }
+    APP.state.settings.view = view;
+    APP.save(true);
+    APP.render();
+    if (view !== 'office') APP.closePerson();
+  };
+
+  function refresh3D() {
+    if (APP.three) { try { APP.three.setState(APP.state); } catch (e) {} }
+  }
+
+  /* ---------------- confirm helper ---------------- */
+  APP.confirm = function (title, text, onYes, yesLabel) {
+    APP.modal(title, '<div style="font-size:13px;line-height:1.8">' + text + '</div>', [
+      { label: yesLabel || 'أيوه', action: 'confirm-yes' },
+      { label: 'لا، رجوع', action: 'modal-close', cls: 'ghost' }
+    ]);
+    APP._confirmYes = onYes;
+  };
+
+  /* ---------------- task detail ---------------- */
+  APP.openTask = function (id) {
+    var t = APP.task(id);
+    if (!t) return;
+    var due = APP.dueLabel(t.due, t.status);
+    var body = '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">' +
+      '<span class="tag ' + APP.STATUS[t.status].cls + '">' + APP.STATUS[t.status].label + '</span>' +
+      '<span class="tag ' + (due.cls || '') + '">' + esc(due.text) + '</span>' +
+      (t.demo ? '<span class="badge-demo">ديمو</span>' : '') +
+      (t.needsDecision ? '<span class="tag review">مستنية قرار منك</span>' : '') + '</div>';
+    body += '<dl class="kv">' +
+      '<dt>المشروع</dt><dd>' + esc(APP.projectName(t.projectId)) + '</dd>' +
+      '<dt>المسؤول عن التسليم</dt><dd>' + esc(APP.personName(t.ownerId)) + ' — ' + esc(APP.deptName(t.deptId)) + '</dd>' +
+      '<dt>تاريخ التسليم</dt><dd>' + esc(APP.fmtDate(t.due)) + '</dd>' +
+      '<dt>المخرج المطلوب</dt><dd>' + (t.output ? esc(t.output) : '<span class="muted">مش مكتوب</span>') + '</dd>' +
+      '</dl>';
+    body += '<div class="section-title" style="margin-top:6px">سجل الشغل</div>';
+    if (t.history && t.history.length) {
+      t.history.slice().reverse().forEach(function (h) {
+        body += '<div class="handover-item"><div style="font-size:12.5px">' + esc(h.what || 'تحويل') + '</div>' +
+          '<div class="when">من ' + esc(APP.personName(h.byId)) + ' لـ ' + esc(APP.personName(h.toId)) +
+          (h.nextOwnerId && h.nextOwnerId !== h.toId ? ' · الخطوة الجاية عند ' + esc(APP.personName(h.nextOwnerId)) : '') +
+          (h.note ? ' · ' + esc(h.note) : '') + ' · ' + esc(APP.fmtWhen(h.at)) + '</div></div>';
+      });
+    } else {
+      body += '<div class="empty">مفيش تحويلات أو تحديثات مسجلة.</div>';
+    }
+    body += '<div class="section-title" style="margin-top:14px">غيّر الحالة</div><div style="display:flex;gap:6px;flex-wrap:wrap">';
+    APP.STATUS_ORDER.forEach(function (s) {
+      body += '<button class="pill ' + (t.status === s ? 'is-on' : '') + '" data-action="task-status" data-id="' + t.id + '" data-status="' + s + '">' +
+        APP.STATUS[s].label + '</button>';
+    });
+    body += '</div>';
+
+    var buttons = [
+      { label: 'تحويل لمكان تاني', action: 'task-handover', id: t.id, cls: 'aqua' },
+      { label: 'تعديل', action: 'task-edit', id: t.id, cls: 'ghost' },
+      { label: 'مسح', action: 'task-delete', id: t.id, cls: 'danger' },
+      { label: 'قفل', action: 'modal-close', cls: 'ghost' }
+    ];
+    if (!APP.canEdit()) buttons = [{ label: 'قفل', action: 'modal-close', cls: 'ghost' }];
+    APP.modal(t.title, body, buttons);
+  };
+
+  /* ---------------- delegated clicks ---------------- */
+  document.addEventListener('click', function (ev) {
+    var el = ev.target.closest('[data-action]');
+    if (!el) return;
+    var a = el.dataset.action;
+    var id = el.dataset.id;
+
+    if (a === 'modal-backdrop') { if (ev.target === el) APP.closeModal(); return; }
+    if (a === 'modal-close') { APP.closeModal(); return; }
+    if (a === 'modal-submit') {
+      var form = document.querySelector('#modalRoot form');
+      if (form) form.requestSubmit();
+      return;
+    }
+    if (a === 'confirm-yes') {
+      var fn = APP._confirmYes; APP._confirmYes = null; APP.closeModal();
+      if (fn) fn();
+      return;
+    }
+    if (a === 'go') { APP.go(el.dataset.view); return; }
+    if (a === 'toggle-mode') {
+      APP.state.settings.mode = APP.effectiveMode() === '3d' ? '2d' : '3d';
+      APP.save(true); APP.render(); return;
+    }
+    if (a === 'focus') {
+      if (APP.effectiveMode() === '2d') { APP.toast('إحنا في وضع 2D — دوس «وضع 3D» الأول.'); return; }
+      if (APP.three) APP.three.focus(el.dataset.target);
+      return;
+    }
+    if (a === 'focus-dept') { APP.openDept(id); return; }
+    if (a === 'open-person') {
+      APP.openPerson(id);
+      if (APP.effectiveMode() === '3d' && APP.three) APP.three.focusPerson(id);
+      return;
+    }
+    if (a === 'close-drawer') { APP.closePerson(); return; }
+    if (a === 'set-status') {
+      var p = APP.person(id);
+      if (!p) return;
+      p.status = el.dataset.status;
+      APP.save(); APP.renderPersonCard(id); refresh3D();
+      $('#mapList').innerHTML = APP.mapListHTML();
+      return;
+    }
+    if (a === 'new-task') { APP.openTaskForm(null, el.dataset.person); return; }
+    if (a === 'task-open') { APP.openTask(id); return; }
+    if (a === 'task-edit') { APP.openTaskForm(APP.task(id)); return; }
+    if (a === 'task-status') {
+      var t = APP.task(id);
+      if (!t) return;
+      t.status = el.dataset.status;
+      t.updatedAt = APP.nowISO();
+      t.history = t.history || [];
+      t.history.push({ at: t.updatedAt, byId: t.ownerId, toId: t.ownerId, what: 'الحالة بقت: ' + APP.STATUS[t.status].label, note: '', status: t.status });
+      if (t.status === 'done') t.needsDecision = false;
+      APP.save(); APP.openTask(id); APP.render(); refresh3D();
+      APP.toast('الحالة اتغيرت لـ «' + APP.STATUS[t.status].label + '»');
+      return;
+    }
+    if (a === 'task-handover') { APP.openHandover(id); return; }
+    if (a === 'task-delete') {
+      var dt = APP.task(id);
+      APP.confirm('مسح مهمة', 'متأكد إنك عايز تمسح «' + esc(dt ? dt.title : '') + '»؟', function () {
+        APP.state.tasks = APP.state.tasks.filter(function (x) { return x.id !== id; });
+        APP.save(); APP.render(); refresh3D(); APP.toast('المهمة اتمسحت');
+      }, 'امسح');
+      return;
+    }
+    if (a === 'task-view') {
+      APP._filters.view = el.dataset.mode; APP.renderTasks(); return;
+    }
+    if (a === 'person-new') { APP.openPersonForm(null); return; }
+    if (a === 'person-edit') { APP.openPersonForm(APP.person(id)); return; }
+    if (a === 'person-delete') {
+      var dp = APP.person(id);
+      APP.confirm('مسح شخص', 'مسح «' + esc(dp ? dp.name : '') + '»؟ مهامه هتتحول للمالك.', function () {
+        var owner = APP.state.people.find(function (x) { return x.access === 'owner'; }) || APP.state.people[0];
+        APP.state.tasks.forEach(function (t) {
+          if (t.ownerId === id) {
+            t.ownerId = owner ? owner.id : t.ownerId;
+            t.deptId = owner ? owner.deptId : t.deptId;
+            t.updatedAt = APP.nowISO();
+            t.history = t.history || [];
+            t.history.push({ at: t.updatedAt, byId: id, toId: t.ownerId, what: 'تحويل تلقائي بعد مسح الحساب', note: '', status: t.status });
+          }
+        });
+        APP.state.people = APP.state.people.filter(function (x) { return x.id !== id; });
+        if (APP.openPersonId === id) APP.closePerson();
+        APP.save(); APP.render(); refresh3D(); APP.toast('الشخص اتمسح');
+      }, 'امسح');
+      return;
+    }
+    if (a === 'dept-new') { APP.openDeptForm(null); return; }
+    if (a === 'dept-edit') { APP.openDeptForm(APP.dept(id)); return; }
+    if (a === 'dept-delete') {
+      var dd = APP.dept(id);
+      var inside = APP.state.people.filter(function (p) { return p.deptId === id; });
+      if (inside.length) { APP.toast('انقل الناس من القسم ده الأول (' + inside.length + ' شخص).'); return; }
+      APP.confirm('مسح قسم', 'مسح قسم «' + esc(dd ? dd.name : '') + '»؟', function () {
+        APP.state.departments = APP.state.departments.filter(function (x) { return x.id !== id; });
+        APP.save(); APP.render(); refresh3D(); APP.toast('القسم اتمسح');
+      }, 'امسح');
+      return;
+    }
+    if (a === 'lead-new') { APP.openLeadForm(null); return; }
+    if (a === 'lead-open') { APP.openLeadForm(APP.lead(id)); return; }
+    if (a === 'lead-delete') {
+      APP.confirm('مسح عميل', 'مسح العميل من القايمة؟', function () {
+        APP.state.leads = APP.state.leads.filter(function (x) { return x.id !== id; });
+        APP.save(); APP.render(); APP.toast('العميل اتمسح');
+      }, 'امسح');
+      return;
+    }
+    if (a === 'settings-tab') {
+      APP.state.settings.settingsTab = el.dataset.tab;
+      APP.save(true); APP.renderSettings(); return;
+    }
+    if (a === 'export') { APP.exportJSON(); return; }
+    if (a === 'demo-clear') {
+      APP.confirm('مسح بيانات الديمو', 'هيمسح كل الأقسام والناس والمهام والعملاء المعلّمين «ديمو». بياناتك الحقيقية مش هتتأثر.', function () {
+        APP.clearDemo(); APP.toast('بيانات الديمو اتمسحت');
+      }, 'امسح الديمو');
+      return;
+    }
+    if (a === 'demo-restore') { APP.restoreDemo(); APP.toast('الديمو رجع'); return; }
+    if (a === 'reset-all') {
+      APP.confirm('تصفير كل حاجة', 'هيمسح كل البيانات على الجهاز ويرجّع المكتب زي أول مرة. متأكد؟', function () {
+        APP.state = APP.freshState(); APP.save(); APP.render(); refresh3D(); APP.toast('ابدأنا من الأول');
+      }, 'امسح كل حاجة');
+      return;
+    }
+  });
+
+  /* ---------------- change handlers ---------------- */
+  document.addEventListener('change', function (ev) {
+    var el = ev.target;
+    if (el.id === 'roleSelect') {
+      APP.state.settings.role = el.value;
+      if (el.value !== 'owner' && (APP.state.settings.view === 'settings' || APP.state.settings.view === 'leads')) {
+        APP.state.settings.view = 'office';
+      }
+      APP.save(); APP.render();
+      return;
+    }
+    if (el.dataset.filter) {
+      APP._filters[el.dataset.filter] = el.value; APP.renderTasks(); return;
+    }
+    if (el.dataset.action === 'view-as-person') {
+      APP.state.settings.viewAsPersonId = el.value; APP.save(); APP.render(); return;
+    }
+    if (el.dataset.action === 'view-as-project') {
+      APP.state.settings.viewAsProjectId = el.value; APP.save(); APP.render(); return;
+    }
+    if (el.dataset.action === 'import' && el.files && el.files[0]) {
+      APP.importJSON(el.files[0]);
+      return;
+    }
+  });
+
+  /* ---------------- submit handlers ---------------- */
+  document.addEventListener('submit', function (ev) {
+    var form = ev.target.closest('form[data-form]');
+    if (!form) return;
+    ev.preventDefault();
+    var kind = form.dataset.form;
+    var id = form.dataset.id;
+    var data = {};
+    Array.prototype.forEach.call(form.elements, function (f) {
+      if (!f.name || f.name === 'deptIds') return;
+      data[f.name] = f.type === 'checkbox' ? f.checked : f.value;
+    });
+    data.deptIds = Array.prototype.map.call(form.querySelectorAll('input[name="deptIds"]:checked'), function (f) { return f.value; });
+
+    if (kind === 'task') {
+      var owner = APP.person(data.ownerId);
+      if (id) {
+        var t = APP.task(id);
+        t.title = data.title; t.projectId = data.projectId; t.ownerId = data.ownerId;
+        t.deptId = owner ? owner.deptId : t.deptId;
+        t.due = data.due; t.status = data.status; t.output = data.output;
+        t.needsDecision = !!data.needsDecision; t.updatedAt = APP.nowISO();
+        t.demo = false;
+      } else {
+        var nt = {
+          id: APP.uid('t'), title: data.title, projectId: data.projectId, ownerId: data.ownerId,
+          deptId: owner ? owner.deptId : '', due: data.due, status: data.status || 'new',
+          output: data.output, needsDecision: !!data.needsDecision, history: [],
+          createdAt: APP.nowISO(), updatedAt: APP.nowISO(), demo: false
+        };
+        APP.state.tasks.push(nt);
+      }
+      APP.save(); APP.closeModal(); APP.render(); refresh3D();
+      APP.toast(id ? 'المهمة اتعدلت' : 'المهمة اتضافت');
+      return;
+    }
+
+    if (kind === 'handover') {
+      var ht = APP.task(id);
+      var to = APP.person(data.toId);
+      if (ht && to) {
+        var fromId = ht.ownerId;
+        ht.ownerId = to.id;
+        ht.deptId = to.deptId;
+        ht.status = data.status || ht.status;
+        ht.updatedAt = APP.nowISO();
+        ht.history = ht.history || [];
+        ht.history.push({
+          at: ht.updatedAt, byId: fromId, toId: to.id,
+          what: data.what || 'تحويل', note: data.note || '', status: ht.status,
+          nextOwnerId: data.nextOwnerId || to.id
+        });
+        APP.save(); APP.closeModal(); APP.render(); refresh3D();
+        APP.toast('اتحوّلت لـ ' + to.name);
+      }
+      return;
+    }
+
+    if (kind === 'person') {
+      var deptIds = (data.deptIds && data.deptIds.length) ? data.deptIds : (APP.state.departments[0] ? [APP.state.departments[0].id] : []);
+      if (id) {
+        var p = APP.person(id);
+        p.name = data.name; p.title = data.title; p.deptIds = deptIds; p.deptId = deptIds[0];
+        p.kind = data.kind; p.status = data.status; p.color = data.color;
+        p.responsibilities = data.responsibilities; p.demo = data.kind === 'demo';
+      } else {
+        APP.state.people.push({
+          id: APP.uid('p'), name: data.name, title: data.title, deptId: deptIds[0], deptIds: deptIds,
+          kind: data.kind, access: 'member', status: data.status, color: data.color,
+          responsibilities: data.responsibilities, demo: data.kind === 'demo'
+        });
+      }
+      APP.save(); APP.closeModal(); APP.render(); refresh3D();
+      if (APP.openPersonId) APP.renderPersonCard(APP.openPersonId);
+      APP.toast(id ? 'بيانات الشخص اتعدلت' : 'الشخص اتضاف');
+      return;
+    }
+
+    if (kind === 'dept') {
+      if (id) {
+        var d = APP.dept(id);
+        d.name = data.name; d.color = data.color; d.slot = Number(data.slot);
+      } else {
+        APP.state.departments.push({
+          id: APP.uid('dep'), name: data.name, color: data.color, slot: Number(data.slot), demo: false
+        });
+      }
+      APP.save(); APP.closeModal(); APP.render(); refresh3D();
+      APP.toast(id ? 'القسم اتعدل' : 'القسم اتضاف');
+      return;
+    }
+
+    if (kind === 'lead') {
+      if (id) {
+        var l = APP.lead(id);
+        Object.assign(l, {
+          name: data.name, phone: data.phone, stage: data.stage, lastContact: data.lastContact,
+          nextAction: data.nextAction, nextDate: data.nextDate, source: data.source, note: data.note, demo: false
+        });
+      } else {
+        APP.state.leads.push({
+          id: APP.uid('l'), name: data.name, phone: data.phone, stage: data.stage,
+          lastContact: data.lastContact, nextAction: data.nextAction, nextDate: data.nextDate,
+          source: data.source, note: data.note, demo: false
+        });
+      }
+      APP.save(); APP.closeModal(); APP.render();
+      APP.toast(id ? 'بيانات العميل اتعدلت' : 'العميل اتضاف');
+      return;
+    }
+
+    if (kind === 'org') {
+      var o = APP.state.org;
+      o.name = data.name; o.tagline = data.tagline; o.field = data.field; o.address = data.address;
+      o.phone = data.phone; o.facebook = data.facebook; o.primary = data.primary; o.accent = data.accent;
+      o.showLeads = !!data.showLeads;
+      APP.state.settings.mode = data.mode;
+      APP.save(); APP.render(); refresh3D();
+      APP.toast('بيانات المكتب اتحفظت');
+      return;
+    }
+  });
+
+  /* ---------------- modals that open forms ---------------- */
+  APP.openTaskForm = function (task, presetPersonId) {
+    APP.modal(task ? 'تعديل مهمة' : 'مهمة جديدة', APP.taskFormHTML(task, presetPersonId), [
+      { label: task ? 'حفظ' : 'أضف المهمة', action: 'modal-submit' },
+      { label: 'إلغاء', action: 'modal-close', cls: 'ghost' }
+    ]);
+  };
+
+  APP.openHandover = function (taskId) {
+    var t = APP.task(taskId);
+    if (!t) return;
+    if (APP.state.people.length < 2) { APP.toast('محتاج شخص تاني في المكتب الأول.'); return; }
+    APP.modal('تحويل: ' + t.title, APP.handoverFormHTML(t), [
+      { label: 'حوّل المهمة', action: 'modal-submit' },
+      { label: 'إلغاء', action: 'modal-close', cls: 'ghost' }
+    ]);
+  };
+
+  APP.openPersonForm = function (person) {
+    if (!APP.state.departments.length) { APP.toast('اعمل قسم الأول من الإعدادات › الأقسام.'); return; }
+    APP.modal(person ? 'تعديل شخص' : 'شخص جديد', APP.personFormHTML(person), [
+      { label: 'حفظ', action: 'modal-submit' },
+      { label: 'إلغاء', action: 'modal-close', cls: 'ghost' }
+    ]);
+  };
+
+  APP.openDeptForm = function (dept) {
+    APP.modal(dept ? 'تعديل قسم' : 'قسم جديد', APP.deptFormHTML(dept), [
+      { label: 'حفظ', action: 'modal-submit' },
+      { label: 'إلغاء', action: 'modal-close', cls: 'ghost' }
+    ]);
+  };
+
+  APP.openLeadForm = function (lead) {
+    var buttons = [{ label: 'حفظ', action: 'modal-submit' }, { label: 'إلغاء', action: 'modal-close', cls: 'ghost' }];
+    if (lead) buttons.unshift({ label: 'مسح', action: 'lead-delete', id: lead.id, cls: 'danger' });
+    APP.modal(lead ? 'بيانات عميل' : 'عميل جديد', APP.leadFormHTML(lead), buttons);
+  };
+
+  /* ---------------- demo + import/export ---------------- */
+  APP.clearDemo = function () {
+    var st = APP.state;
+    st.people = st.people.filter(function (p) { return !p.demo; });
+    st.tasks = st.tasks.filter(function (t) { return !t.demo; });
+    st.leads = st.leads.filter(function (l) { return !l.demo; });
+    var usedProjects = st.tasks.map(function (t) { return t.projectId; });
+    st.projects = st.projects.filter(function (p) { return !p.demo || usedProjects.indexOf(p.id) !== -1; });
+    var usedDepts = st.people.map(function (p) { return p.deptId; }).concat(st.tasks.map(function (t) { return t.deptId; }));
+    st.departments = st.departments.filter(function (d) { return !d.demo || usedDepts.indexOf(d.id) !== -1; });
+    st.departments.forEach(function (d) { if (usedDepts.indexOf(d.id) !== -1) d.demo = false; });
+    if (!st.people.some(function (p) { return p.id === st.settings.viewAsPersonId; })) {
+      st.settings.viewAsPersonId = st.people[0] ? st.people[0].id : '';
+    }
+    APP.save(); APP.render(); refresh3D();
+  };
+
+  APP.restoreDemo = function () {
+    var seed = APP.demoSeed();
+    var st = APP.state;
+    function merge(list, incoming) {
+      var ids = list.map(function (x) { return x.id; });
+      incoming.forEach(function (x) { if (ids.indexOf(x.id) === -1) list.push(x); });
+    }
+    merge(st.departments, seed.departments);
+    merge(st.people, seed.people);
+    merge(st.projects, seed.projects);
+    merge(st.tasks, seed.tasks);
+    merge(st.leads, seed.leads);
+    APP.save(); APP.render(); refresh3D();
+  };
+
+  APP.exportJSON = function () {
+    var blob = new Blob([JSON.stringify(APP.state, null, 2)], { type: 'application/json' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = 'zamzam-office-' + APP.localISO() + '.json';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function () { URL.revokeObjectURL(url); a.remove(); }, 500);
+    APP.toast('النسخة اتنزلت');
+  };
+
+  APP.importJSON = function (file) {
+    var reader = new FileReader();
+    reader.onload = function () {
+      try {
+        var parsed = JSON.parse(String(reader.result));
+        if (!parsed || !parsed.org || !Array.isArray(parsed.people)) throw new Error('الملف مش نسخة مكتب صحيحة');
+        parsed.settings = Object.assign({ role: 'owner', view: 'office', mode: 'auto' }, parsed.settings || {});
+        APP.state = parsed;
+        APP.save(); APP.render(); refresh3D();
+        APP.toast('النسخة اتحمّلت');
+      } catch (e) {
+        APP.toast('الملف مش مقروء: ' + (e.message || 'خطأ'));
+      }
+    };
+    reader.readAsText(file);
+  };
+
+  /* ---------------- keyboard + resize ---------------- */
+  document.addEventListener('keydown', function (ev) {
+    if (ev.key === 'Escape') {
+      if (document.getElementById('modalRoot').innerHTML) APP.closeModal();
+      else if (APP.openPersonId) APP.closePerson();
+    }
+  });
+
+  var resizeT;
+  window.addEventListener('resize', function () {
+    clearTimeout(resizeT);
+    resizeT = setTimeout(function () {
+      if (APP.three && APP.three.resize) APP.three.resize();
+      if (APP.state.settings.view === 'office' && APP.state.settings.mode === 'auto') APP.renderOffice();
+    }, 180);
+  });
+
+  window.addEventListener('beforeunload', function () { APP.save(true); });
+
+  /* ---------------- boot ---------------- */
+  APP.boot = function () {
+    APP.render();
+    if (!localStorage.getItem(APP.STORE_KEY)) APP.save(true);
+  };
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', APP.boot);
+  } else {
+    APP.boot();
+  }
+})();
+
+/* ---- 05-office3d.js ---- */
+/* ===== 05 · 3D office (three.js, vendored locally) ===== */
+window.Office3D = (function () {
+  'use strict';
+  var T = window.THREE;
+  if (!T) return null;
+
+  var canvas, renderer, scene, camera, raycaster, clock;
+  var peopleGroup, zoneGroup, roomGroup, boardMesh, boardCanvas, boardTex;
+  var callbacks = {};
+  var raf = null;
+  var disposed = false;
+  var hovered = null;
+
+  var cam = {
+    theta: 0.42, phi: 0.92, radius: 27,
+    target: new T.Vector3(0, 0.6, 0),
+    goalTheta: 0.42, goalPhi: 0.92, goalRadius: 27,
+    goalTarget: new T.Vector3(0, 0.6, 0)
+  };
+
+  var AVATAR_H = 1.55;
+
+  /* ---------- helpers ---------- */
+  function labelSprite(text, opts) {
+    opts = opts || {};
+    var pad = 12, fs = opts.fontSize || 34;
+    var c = document.createElement('canvas');
+    var ctx = c.getContext('2d');
+    ctx.font = '600 ' + fs + 'px "Segoe UI", Tahoma, sans-serif';
+    var w = Math.ceil(ctx.measureText(text).width) + pad * 2;
+    c.width = w; c.height = fs + pad * 2;
+    ctx = c.getContext('2d');
+    ctx.font = '600 ' + fs + 'px "Segoe UI", Tahoma, sans-serif';
+    ctx.direction = 'rtl';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    var r = 10;
+    ctx.fillStyle = opts.bg || 'rgba(10,31,60,0.86)';
+    ctx.beginPath();
+    ctx.moveTo(r, 0); ctx.lineTo(c.width - r, 0); ctx.quadraticCurveTo(c.width, 0, c.width, r);
+    ctx.lineTo(c.width, c.height - r); ctx.quadraticCurveTo(c.width, c.height, c.width - r, c.height);
+    ctx.lineTo(r, c.height); ctx.quadraticCurveTo(0, c.height, 0, c.height - r);
+    ctx.lineTo(0, r); ctx.quadraticCurveTo(0, 0, r, 0);
+    ctx.fill();
+    ctx.fillStyle = opts.color || '#eaf6ff';
+    ctx.fillText(text, c.width / 2, c.height / 2 + 1);
+    var tex = new T.CanvasTexture(c);
+    tex.colorSpace = T.SRGBColorSpace;
+    tex.anisotropy = 4;
+    var mat = new T.SpriteMaterial({ map: tex, transparent: true, depthWrite: false });
+    var sp = new T.Sprite(mat);
+    var h = opts.height || 0.42;
+    sp.scale.set(h * (c.width / c.height), h, 1);
+    return sp;
+  }
+
+  function floorTexture() {
+    var c = document.createElement('canvas');
+    c.width = c.height = 256;
+    var ctx = c.getContext('2d');
+    ctx.fillStyle = '#f3f7fc'; ctx.fillRect(0, 0, 256, 256);
+    ctx.fillStyle = '#eef4fa'; ctx.fillRect(0, 0, 128, 128); ctx.fillRect(128, 128, 128, 128);
+    ctx.strokeStyle = '#e3ebf5'; ctx.lineWidth = 3;
+    ctx.strokeRect(0, 0, 256, 256);
+    var tex = new T.CanvasTexture(c);
+    tex.wrapS = tex.wrapT = T.RepeatWrapping;
+    tex.repeat.set(13, 9);
+    tex.colorSpace = T.SRGBColorSpace;
+    return tex;
+  }
+
+  function disposeGroup(g) {
+    if (!g) return;
+    g.traverse(function (o) {
+      if (o.geometry) o.geometry.dispose();
+      if (o.material) {
+        var mats = Array.isArray(o.material) ? o.material : [o.material];
+        mats.forEach(function (m) {
+          if (m.map) m.map.dispose();
+          m.dispose();
+        });
+      }
+    });
+    while (g.children.length) g.remove(g.children[0]);
+  }
+
+  /* ---------- room ---------- */
+  function buildRoom() {
+    roomGroup = new T.Group();
+    scene.add(roomGroup);
+
+    var floorMat = new T.MeshStandardMaterial({ map: floorTexture(), roughness: 0.92, metalness: 0 });
+    var floor = new T.Mesh(new T.PlaneGeometry(26, 18), floorMat);
+    floor.rotation.x = -Math.PI / 2;
+    floor.receiveShadow = true;
+    roomGroup.add(floor);
+
+    var wallMat = new T.MeshStandardMaterial({ color: 0xf6f9fc, roughness: 0.95, side: T.DoubleSide });
+    var back = new T.Mesh(new T.PlaneGeometry(26, 4.2), wallMat);
+    back.position.set(0, 2.1, -9);
+    back.receiveShadow = true;
+    roomGroup.add(back);
+
+    var left = new T.Mesh(new T.PlaneGeometry(18, 4.2), wallMat);
+    left.rotation.y = Math.PI / 2;
+    left.position.set(-13, 2.1, 0);
+    left.receiveShadow = true;
+    roomGroup.add(left);
+
+    var right = new T.Mesh(new T.PlaneGeometry(18, 4.2), wallMat);
+    right.rotation.y = -Math.PI / 2;
+    right.position.set(13, 2.1, 0);
+    right.receiveShadow = true;
+    roomGroup.add(right);
+
+    var stripMat = new T.MeshStandardMaterial({ color: 0x0a1f3c, roughness: 0.6 });
+    var strip = new T.Mesh(new T.BoxGeometry(26, 0.16, 0.1), stripMat);
+    strip.position.set(0, 0.08, -8.96);
+    roomGroup.add(strip);
+
+    /* reception */
+    var rec = window.APP.LAYOUT.reception;
+    var deskMat = new T.MeshStandardMaterial({ color: 0x123a63, roughness: 0.55 });
+    var desk = new T.Mesh(new T.BoxGeometry(3.8, 1.05, 0.9), deskMat);
+    desk.position.set(rec.x, 0.52, rec.z - 0.4);
+    desk.castShadow = true; desk.receiveShadow = true;
+    roomGroup.add(desk);
+
+    var topMat = new T.MeshStandardMaterial({ color: 0x3fd6c8, roughness: 0.4 });
+    var top = new T.Mesh(new T.BoxGeometry(4.0, 0.09, 1.05), topMat);
+    top.position.set(rec.x, 1.08, rec.z - 0.4);
+    roomGroup.add(top);
+
+    var sign = labelSprite('زمزم مصر · لاب توب ستور', { height: 0.55, bg: 'rgba(10,31,60,0.92)' });
+    sign.position.set(rec.x, 2.5, rec.z - 0.6);
+    roomGroup.add(sign);
+
+    var rug = new T.Mesh(new T.PlaneGeometry(rec.w, rec.d),
+      new T.MeshStandardMaterial({ color: 0x2f7fb5, transparent: true, opacity: 0.13 }));
+    rug.rotation.x = -Math.PI / 2;
+    rug.position.set(rec.x, 0.015, rec.z);
+    roomGroup.add(rug);
+
+    /* meeting room */
+    var mr = window.APP.LAYOUT.meeting;
+    var glassMat = new T.MeshStandardMaterial({ color: 0x3fd6c8, transparent: true, opacity: 0.16, roughness: 0.1, metalness: 0.1, side: T.DoubleSide });
+    var panelGeo = new T.PlaneGeometry(mr.w, 2.6);
+    var p1 = new T.Mesh(panelGeo, glassMat);
+    p1.position.set(mr.x, 1.3, mr.z - mr.d / 2); roomGroup.add(p1);
+    var p2 = new T.Mesh(new T.PlaneGeometry(mr.d, 2.6), glassMat);
+    p2.rotation.y = Math.PI / 2;
+    p2.position.set(mr.x - mr.w / 2, 1.3, mr.z); roomGroup.add(p2);
+    var p3 = new T.Mesh(new T.PlaneGeometry(mr.d, 2.6), glassMat);
+    p3.rotation.y = Math.PI / 2;
+    p3.position.set(mr.x + mr.w / 2, 1.3, mr.z); roomGroup.add(p3);
+    var p4 = new T.Mesh(panelGeo, glassMat);
+    p4.position.set(mr.x, 1.3, mr.z + mr.d / 2); roomGroup.add(p4);
+
+    var tableMat = new T.MeshStandardMaterial({ color: 0x1b3a63, roughness: 0.5 });
+    var table = new T.Mesh(new T.BoxGeometry(2.6, 0.12, 1.3), tableMat);
+    table.position.set(mr.x, 0.74, mr.z);
+    table.castShadow = true;
+    roomGroup.add(table);
+    var legMat = new T.MeshStandardMaterial({ color: 0x0f2b52, roughness: 0.6 });
+    [[-1.1, -0.5], [1.1, -0.5], [-1.1, 0.5], [1.1, 0.5]].forEach(function (o) {
+      var leg = new T.Mesh(new T.CylinderGeometry(0.05, 0.05, 0.72, 8), legMat);
+      leg.position.set(mr.x + o[0], 0.36, mr.z + o[1]);
+      roomGroup.add(leg);
+    });
+    var chairMat = new T.MeshStandardMaterial({ color: 0x2f7fb5, roughness: 0.7 });
+    [[-0.85, -1.05], [0, -1.05], [0.85, -1.05], [-0.85, 1.05], [0, 1.05], [0.85, 1.05]].forEach(function (o) {
+      var ch = new T.Mesh(new T.CylinderGeometry(0.22, 0.2, 0.45, 12), chairMat);
+      ch.position.set(mr.x + o[0], 0.23, mr.z + o[1]);
+      ch.castShadow = true;
+      roomGroup.add(ch);
+    });
+    var mrLabel = labelSprite('غرفة الاجتماعات', { height: 0.4, bg: 'rgba(63,214,200,0.92)', color: '#06231f' });
+    mrLabel.position.set(mr.x, 2.85, mr.z);
+    roomGroup.add(mrLabel);
+
+    /* task board on the back wall */
+    boardCanvas = document.createElement('canvas');
+    boardCanvas.width = 1024; boardCanvas.height = 420;
+    boardTex = new T.CanvasTexture(boardCanvas);
+    boardTex.colorSpace = T.SRGBColorSpace;
+    boardMesh = new T.Mesh(new T.PlaneGeometry(7.4, 3.0), new T.MeshBasicMaterial({ map: boardTex }));
+    boardMesh.position.set(window.APP.LAYOUT.board.x, 2.0, -8.93);
+    boardMesh.userData = { type: 'board' };
+    roomGroup.add(boardMesh);
+
+    var frame = new T.Mesh(new T.BoxGeometry(7.7, 3.3, 0.08), new T.MeshStandardMaterial({ color: 0x0f2b52, roughness: 0.6 }));
+    frame.position.set(window.APP.LAYOUT.board.x, 2.0, -8.99);
+    roomGroup.add(frame);
+
+    /* plants */
+    var potMat = new T.MeshStandardMaterial({ color: 0xc9d6e4, roughness: 0.9 });
+    var leafMat = new T.MeshStandardMaterial({ color: 0x4e9e6f, roughness: 0.9 });
+    [[-11.6, 7.4], [11.6, -7.4], [-11.6, -7.4]].forEach(function (o) {
+      var pot = new T.Mesh(new T.CylinderGeometry(0.34, 0.26, 0.5, 12), potMat);
+      pot.position.set(o[0], 0.25, o[1]); pot.castShadow = true; roomGroup.add(pot);
+      var bush = new T.Mesh(new T.SphereGeometry(0.55, 12, 10), leafMat);
+      bush.position.set(o[0], 0.95, o[1]); bush.castShadow = true; roomGroup.add(bush);
+    });
+  }
+
+  function drawBoard(state) {
+    if (!boardCanvas) return;
+    var ctx = boardCanvas.getContext('2d');
+    var W = boardCanvas.width, H = boardCanvas.height;
+    ctx.fillStyle = '#fbfdff'; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = '#0a1f3c'; ctx.fillRect(0, 0, W, 62);
+    ctx.direction = 'rtl'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#eaf6ff';
+    ctx.font = '700 34px "Segoe UI", Tahoma, sans-serif';
+    ctx.textAlign = 'right';
+    ctx.fillText('لوحة المهام', W - 24, 32);
+    ctx.font = '600 22px "Segoe UI", Tahoma, sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#3fd6c8';
+    var today = new Date().toISOString().slice(0, 10);
+    var open = state.tasks.filter(function (t) { return t.status !== 'done'; });
+    var late = open.filter(function (t) { return t.due && t.due < today; });
+    ctx.fillText(open.length + ' مفتوحة · ' + late.length + ' متأخرة', 24, 32);
+
+    var cols = [
+      { key: 'new', label: 'جديد', color: '#7aa2c8' },
+      { key: 'doing', label: 'قيد التنفيذ', color: '#3fd6c8' },
+      { key: 'review', label: 'مراجعة', color: '#f0b13c' },
+      { key: 'done', label: 'مكتمل', color: '#4ecb8b' }
+    ];
+    var cw = (W - 40) / 4;
+    cols.forEach(function (c, i) {
+      var x = W - 20 - cw * (i + 1) + 8;
+      var list = state.tasks.filter(function (t) { return t.status === c.key; });
+      ctx.fillStyle = '#eef4fa';
+      ctx.fillRect(x, 80, cw - 16, H - 100);
+      ctx.fillStyle = c.color;
+      ctx.fillRect(x, 80, cw - 16, 5);
+      ctx.fillStyle = '#33526f';
+      ctx.font = '700 22px "Segoe UI", Tahoma, sans-serif';
+      ctx.textAlign = 'right';
+      ctx.fillText(c.label + ' (' + list.length + ')', x + cw - 30, 106);
+      var y = 128;
+      list.slice(0, 7).forEach(function (t) {
+        ctx.fillStyle = '#ffffff';
+        ctx.strokeStyle = '#dbe6f2';
+        ctx.lineWidth = 2;
+        roundRect(ctx, x + 8, y, cw - 32, 34, 6);
+        ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#20374f';
+        ctx.font = '500 17px "Segoe UI", Tahoma, sans-serif';
+        ctx.textAlign = 'right';
+        var txt = t.title.length > 24 ? t.title.slice(0, 23) + '…' : t.title;
+        ctx.fillText(txt, x + cw - 40, y + 18);
+        y += 40;
+        if (y > H - 40) return;
+      });
+    });
+    boardTex.needsUpdate = true;
+  }
+
+  function roundRect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  /* ---------- people ---------- */
+  function buildPeople(state) {
+    if (!peopleGroup) { peopleGroup = new T.Group(); scene.add(peopleGroup); }
+    disposeGroup(peopleGroup);
+
+    state.people.forEach(function (p) {
+      var pos = window.APP.personPos(p);
+      var g = new T.Group();
+      g.position.set(pos.x, 0, pos.z);
+      g.userData = { type: 'person', id: p.id };
+
+      var bodyMat = new T.MeshStandardMaterial({ color: new T.Color(p.color || '#2f7fb5'), roughness: 0.62 });
+      var body = new T.Mesh(new T.CapsuleGeometry(0.27, 0.52, 6, 14), bodyMat);
+      body.position.y = 0.72;
+      body.castShadow = true;
+      body.userData = g.userData;
+      g.add(body);
+
+      var head = new T.Mesh(new T.SphereGeometry(0.22, 18, 14),
+        new T.MeshStandardMaterial({ color: 0xf0d3bb, roughness: 0.85 }));
+      head.position.y = 1.34;
+      head.castShadow = true;
+      head.userData = g.userData;
+      g.add(head);
+
+      var hair = new T.Mesh(new T.SphereGeometry(0.225, 18, 12, 0, Math.PI * 2, 0, Math.PI * 0.55),
+        new T.MeshStandardMaterial({ color: 0x2a2118, roughness: 0.9 }));
+      hair.position.y = 1.37;
+      hair.userData = g.userData;
+      g.add(hair);
+
+      var stCol = (window.APP.PERSON_STATUS[p.status || 'available'] || {}).color || '#3fbf87';
+      var ring = new T.Mesh(new T.TorusGeometry(0.42, 0.05, 8, 24),
+        new T.MeshStandardMaterial({ color: new T.Color(stCol), emissive: new T.Color(stCol), emissiveIntensity: 0.35, roughness: 0.5 }));
+      ring.rotation.x = -Math.PI / 2;
+      ring.position.y = 0.03;
+      ring.userData = g.userData;
+      g.add(ring);
+
+      var tag = labelSprite(p.name + (p.demo ? ' · ديمو' : ''), { height: 0.4, bg: p.demo ? 'rgba(154,100,18,0.94)' : 'rgba(10,31,60,0.92)' });
+      tag.position.y = 1.95;
+      tag.userData = g.userData;
+      g.add(tag);
+
+      g.userData.baseY = 0;
+      g.userData.phase = Math.random() * Math.PI * 2;
+      g.userData.body = body;
+      peopleGroup.add(g);
+    });
+  }
+
+  function buildZones(state) {
+    if (!zoneGroup) { zoneGroup = new T.Group(); scene.add(zoneGroup); }
+    disposeGroup(zoneGroup);
+
+    state.departments.forEach(function (d) {
+      var g = window.APP.deptGeometry(d);
+      var col = new T.Color(d.color || '#2f7fb5');
+      var rug = new T.Mesh(new T.PlaneGeometry(g.w, g.d),
+        new T.MeshStandardMaterial({ color: col, transparent: true, opacity: 0.2, roughness: 0.9 }));
+      rug.rotation.x = -Math.PI / 2;
+      rug.position.set(g.x, 0.012, g.z);
+      rug.userData = { type: 'dept', id: d.id };
+      zoneGroup.add(rug);
+
+      var edge = new T.LineSegments(new T.EdgesGeometry(new T.PlaneGeometry(g.w, g.d)),
+        new T.LineBasicMaterial({ color: col }));
+      edge.rotation.x = -Math.PI / 2;
+      edge.position.set(g.x, 0.02, g.z);
+      zoneGroup.add(edge);
+
+      var label = labelSprite(d.name, { height: 0.44, bg: 'rgba(255,255,255,0.95)', color: '#' + col.getHexString() });
+      label.position.set(g.x, 0.45, g.z + g.d / 2 - 0.05);
+      zoneGroup.add(label);
+    });
+  }
+
+  /* ---------- camera ---------- */
+  function applyCamera() {
+    var x = cam.target.x + cam.radius * Math.sin(cam.phi) * Math.sin(cam.theta);
+    var y = cam.target.y + cam.radius * Math.cos(cam.phi);
+    var z = cam.target.z + cam.radius * Math.sin(cam.phi) * Math.cos(cam.theta);
+    camera.position.set(x, y, z);
+    camera.lookAt(cam.target);
+  }
+
+  function setFocus(opts) {
+    cam.goalTheta = opts.theta != null ? opts.theta : cam.theta;
+    cam.goalPhi = opts.phi != null ? opts.phi : 0.85;
+    cam.goalRadius = opts.radius != null ? opts.radius : 14;
+    cam.goalTarget.set(opts.x || 0, opts.y != null ? opts.y : 0.9, opts.z || 0);
+  }
+
+  /* ---------- pointer ---------- */
+  var dragging = false, moved = 0, lastX = 0, lastY = 0, downAt = 0;
+
+  function bindPointer() {
+    canvas.addEventListener('pointerdown', function (e) {
+      dragging = true; moved = 0; lastX = e.clientX; lastY = e.clientY; downAt = Date.now();
+      canvas.setPointerCapture && canvas.setPointerCapture(e.pointerId);
+    });
+    canvas.addEventListener('pointermove', function (e) {
+      if (dragging) {
+        var dx = e.clientX - lastX, dy = e.clientY - lastY;
+        lastX = e.clientX; lastY = e.clientY;
+        moved += Math.abs(dx) + Math.abs(dy);
+        cam.goalTheta -= dx * 0.006;
+        cam.goalPhi = Math.min(1.32, Math.max(0.22, cam.goalPhi - dy * 0.004));
+      } else {
+        updateHover(e);
+      }
+    });
+    canvas.addEventListener('pointerup', function (e) {
+      dragging = false;
+      if (moved < 8 && Date.now() - downAt < 600) handleClick(e);
+    });
+    canvas.addEventListener('pointerleave', function () { dragging = false; setHover(null); });
+    canvas.addEventListener('wheel', function (e) {
+      e.preventDefault();
+      cam.goalRadius = Math.min(42, Math.max(5.5, cam.goalRadius + e.deltaY * 0.02));
+    }, { passive: false });
+  }
+
+  function pick(e) {
+    var rect = canvas.getBoundingClientRect();
+    var nx = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+    var ny = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+    raycaster.setFromCamera({ x: nx, y: ny }, camera);
+    var targets = [];
+    if (peopleGroup) targets = targets.concat(peopleGroup.children);
+    if (zoneGroup) targets = targets.concat(zoneGroup.children);
+    if (boardMesh) targets.push(boardMesh);
+    var hits = raycaster.intersectObjects(targets, true);
+    for (var i = 0; i < hits.length; i++) {
+      var o = hits[i].object;
+      while (o && !o.userData.type) o = o.parent;
+      if (o && o.userData && o.userData.type) return o;
+    }
+    return null;
+  }
+
+  function setHover(obj) {
+    if (hovered === obj) return;
+    if (hovered && hovered.userData && hovered.userData.body) {
+      hovered.userData.body.material.emissiveIntensity = 0;
+    }
+    hovered = obj;
+    if (hovered && hovered.userData && hovered.userData.body) {
+      hovered.userData.body.material.emissive = new T.Color(0x3fd6c8);
+      hovered.userData.body.material.emissiveIntensity = 0.32;
+    }
+    canvas.style.cursor = obj ? 'pointer' : 'grab';
+  }
+
+  function updateHover(e) {
+    var obj = pick(e);
+    setHover(obj);
+  }
+
+  function handleClick(e) {
+    var obj = pick(e);
+    if (!obj) return;
+    var ud = obj.userData;
+    if (ud.type === 'person') {
+      if (callbacks.onPerson) callbacks.onPerson(ud.id);
+      focusPerson(ud.id);
+    } else if (ud.type === 'dept') {
+      if (callbacks.onDept) callbacks.onDept(ud.id);
+    } else if (ud.type === 'board') {
+      if (callbacks.onBoard) callbacks.onBoard();
+    }
+  }
+
+  /* ---------- public ---------- */
+  function init(canvasEl, cbs) {
+    canvas = canvasEl;
+    callbacks = cbs || {};
+    renderer = new T.WebGLRenderer({ canvas: canvas, antialias: true, alpha: false });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = T.PCFSoftShadowMap;
+    if ('outputColorSpace' in renderer) renderer.outputColorSpace = T.SRGBColorSpace;
+
+    scene = new T.Scene();
+    scene.background = new T.Color(0xdfe9f4);
+    scene.fog = new T.Fog(0xdfe9f4, 40, 68);
+
+    camera = new T.PerspectiveCamera(46, 1, 0.1, 200);
+    clock = new T.Clock();
+    raycaster = new T.Raycaster();
+
+    var hemi = new T.HemisphereLight(0xf2f8ff, 0x9aa9bb, 1.05);
+    scene.add(hemi);
+    var dir = new T.DirectionalLight(0xffffff, 1.5);
+    dir.position.set(9, 16, 11);
+    dir.castShadow = true;
+    dir.shadow.mapSize.set(1024, 1024);
+    dir.shadow.camera.left = -16; dir.shadow.camera.right = 16;
+    dir.shadow.camera.top = 14; dir.shadow.camera.bottom = -14;
+    dir.shadow.camera.far = 50;
+    dir.shadow.bias = -0.0009;
+    scene.add(dir);
+    var fill = new T.DirectionalLight(0xcfe6ff, 0.5);
+    fill.position.set(-10, 9, -6);
+    scene.add(fill);
+
+    buildRoom();
+    bindPointer();
+    resize();
+    applyCamera();
+    loop();
+    return { setState: setState, focus: focus, focusPerson: focusPerson, resize: resize, dispose: dispose };
+  }
+
+  function resize() {
+    if (!renderer || !canvas) return;
+    var w = canvas.clientWidth || 800;
+    var h = canvas.clientHeight || 500;
+    renderer.setSize(w, h, false);
+    camera.aspect = w / Math.max(h, 1);
+    camera.updateProjectionMatrix();
+  }
+
+  function setState(state) {
+    if (!scene || !state) return;
+    buildZones(state);
+    buildPeople(state);
+    drawBoard(state);
+    hovered = null;
+  }
+
+  function focus(target) {
+    if (target === 'overview') setFocus({ x: 0, y: 0.6, z: 0, radius: 27, phi: 0.92, theta: 0.42 });
+    else if (target === 'reception') {
+      var r = window.APP.LAYOUT.reception;
+      setFocus({ x: r.x, y: 0.9, z: r.z - 1, radius: 11, phi: 0.78, theta: 0.2 });
+    } else if (target === 'meeting') {
+      var m = window.APP.LAYOUT.meeting;
+      setFocus({ x: m.x, y: 0.9, z: m.z, radius: 12, phi: 0.72, theta: -0.35 });
+    } else if (target === 'board') {
+      setFocus({ x: 0, y: 2.0, z: -8.2, radius: 11, phi: 1.05, theta: 0.02 });
+    }
+  }
+
+  function focusPerson(id) {
+    var p = window.APP.person(id);
+    if (!p) return;
+    var pos = window.APP.personPos(p);
+    setFocus({ x: pos.x, y: 1.0, z: pos.z, radius: 7.5, phi: 0.8, theta: 0.35 });
+  }
+
+  function loop() {
+    if (disposed) return;
+    raf = requestAnimationFrame(loop);
+    var dt = clock.getDelta();
+    var t = clock.elapsedTime;
+
+    cam.theta += (cam.goalTheta - cam.theta) * Math.min(1, dt * 6);
+    cam.phi += (cam.goalPhi - cam.phi) * Math.min(1, dt * 6);
+    cam.radius += (cam.goalRadius - cam.radius) * Math.min(1, dt * 6);
+    cam.target.lerp(cam.goalTarget, Math.min(1, dt * 6));
+    applyCamera();
+
+    if (peopleGroup) {
+      peopleGroup.children.forEach(function (g) {
+        g.position.y = Math.sin(t * 1.6 + (g.userData.phase || 0)) * 0.03;
+      });
+    }
+    renderer.render(scene, camera);
+  }
+
+  function dispose() {
+    disposed = true;
+    if (raf) cancelAnimationFrame(raf);
+    if (scene) {
+      disposeGroup(scene);
+    }
+    if (renderer) {
+      renderer.dispose();
+      renderer = null;
+    }
+  }
+
+  return {
+    init: init,
+    setState: setState,
+    focus: focus,
+    focusPerson: focusPerson,
+    resize: resize,
+    dispose: dispose
+  };
+})();
+
+</script>
+</body>
+</html>
